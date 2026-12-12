@@ -22,11 +22,11 @@
 
 **唯一判準：這份文件現在寫下來，會替誰省掉一次來回？** 答不出來就先不寫。
 
-模板是**選用的，不是待辦清單**——18 份填滿不代表做對事。
+模板是**選用的，不是待辦清單**——19 份填滿不代表做對事。
 
 ---
 
-## 2. 18 份模板什麼時候取用
+## 2. 19 份模板什麼時候取用
 
 ### 開工前（00–01）
 
@@ -50,7 +50,7 @@
 | 05 | [architecture_and_design_document](./05_architecture_and_design_document.md) | 系統形狀要交接，或 NFR 目標需要對應實現策略（C4／DDD） |
 | 06 | [api_design_specification](./06_api_design_specification.md) | 契約要給別人（別的團隊、前端、外部）開工（搭 `sunnydata-api-design`） |
 
-### 落到工程（07–10）
+### 落到工程（07–10、18）
 
 | # | 模板 | 什麼時候 |
 | :---: | :--- | :--- |
@@ -58,6 +58,7 @@
 | 08 | [project_structure_guide](./08_project_structure_guide.md) | 有人要接手 codebase |
 | 09 | [file_dependencies_template](./09_file_dependencies_template.md) | 依賴開始糾纏、要判斷改動爆炸半徑（搭 `sunnydata-architecture-review`） |
 | 10 | [class_relationships_template](./10_class_relationships_template.md) | 領域模型複雜到光讀 code 講不清楚 |
+| 18 | [ai_module_srs_template](./18_ai_module_srs_template.md) | 功能模組要拆切片推進、追蹤每條需求的狀態；含 AI／演算法時一併定 ODD 與 AI 驗收 |
 
 ### 審查與前端（11–12、17）
 
@@ -87,7 +88,7 @@
 | **PM** | 02 | L1 |
 | **SA** | 02（需求段）、03、05 的 NFR **目標** | L2 |
 | **架構師** | 04、05（含 NFR **實現**）、09 | L2 |
-| **SD** | 06、07、10 | L3 |
+| **SD** | 06、07、10、18 | L3 |
 | **DEV** | 08、11、12、17 | L3 |
 | **SEC／OPS** | 13、14、15 | L3 |
 

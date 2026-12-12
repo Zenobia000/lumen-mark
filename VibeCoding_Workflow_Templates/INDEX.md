@@ -1,6 +1,6 @@
 # VibeCoding 工作流程模板索引
 
-> **版本:** v3.3 | **更新:** 2026-08-05
+> **版本:** v3.4 | **更新:** 2026-12-12
 
 ---
 
@@ -13,7 +13,7 @@
 | 00 | [requirements_amulet.md](./00_requirements_amulet.md) | **需求護身符**：角色分工、FR／NFR 必問、開場檢查表（每個專案先過） |
 | 01 | [workflow_manual.md](./01_workflow_manual.md) | **模板選用路由**：這個專案該寫哪幾份、何時換 Pilot 線（操作層見 `.claude/PLAYBOOK.md`） |
 
-> 剛把這套 harness 複製到新專案、還沒開始寫任何文件？先看 [`_meta/new_project_bootstrap.md`](./_meta/new_project_bootstrap.md)——它不是模板，是起步順序（收集專案資訊、生成該專案的 `CLAUDE.md`），不計入下面的 18 份。
+> 剛把這套 harness 複製到新專案、還沒開始寫任何文件？先看 [`_meta/new_project_bootstrap.md`](./_meta/new_project_bootstrap.md)——它不是模板，是起步順序（收集專案資訊、生成該專案的 `CLAUDE.md`），不計入下面的 19 份。
 
 ### 階段 1: 規劃 (02-03)
 
@@ -30,7 +30,7 @@
 | 05 | [architecture_and_design_document.md](./05_architecture_and_design_document.md) | 架構與設計文檔 (C4/DDD) |
 | 06 | [api_design_specification.md](./06_api_design_specification.md) | API 設計規範 |
 
-### 階段 3: 詳細設計 (07-10)
+### 階段 3: 詳細設計 (07-10, 18)
 
 | # | 檔名 | 用途 |
 | :---: | :--- | :--- |
@@ -38,6 +38,7 @@
 | 08 | [project_structure_guide.md](./08_project_structure_guide.md) | 專案結構指南 |
 | 09 | [file_dependencies_template.md](./09_file_dependencies_template.md) | 模組依賴關係分析 |
 | 10 | [class_relationships_template.md](./10_class_relationships_template.md) | 類別關係文檔 (UML) |
+| 18 | [ai_module_srs_template.md](./18_ai_module_srs_template.md) | 功能模組 SRS：切片追蹤（每條需求對應切片、DoD、狀態），含 ODD、狀態、AI 驗收、Gate |
 
 ### 階段 4: 開發與品質 (11-12, 17)
 
@@ -65,7 +66,7 @@
 
 ## 使用流程
 
-**00 是唯一固定的入口，之後分岔。** 這 18 份是能力庫，不是待辦清單——順序照專案走，不照編號走。
+**00 是唯一固定的入口，之後分岔。** 這 19 份是能力庫，不是待辦清單——順序照專案走，不照編號走。
 
 ```mermaid
 graph LR
@@ -92,7 +93,7 @@ A／B／C 三條路線的走查在 [`.claude/PLAYBOOK.md`](../.claude/PLAYBOOK.m
 | SA | 00, 02, 03 |
 | TL | 00, 04, 05 |
 | ARCH | 00, 05, 09, 10 |
-| SD | 00, 06, 07 |
+| SD | 00, 06, 07, 18 |
 | 後端 DEV | 07, 08, 11 |
 | 前端 DEV | 12, 17 |
 | SEC | 13 |
@@ -104,6 +105,7 @@ A／B／C 三條路線的走查在 [`.claude/PLAYBOOK.md`](../.claude/PLAYBOOK.m
 
 | 版本 | 日期 | 變更 |
 | :--- | :--- | :--- |
+| v3.4 | 2026-12-12 | 新增 18 功能模組 SRS 模板（以切片追蹤為核心；結構取自實戰 AI 模組 SRS，已去識別） |
 | v3.3 | 2026-08-05 | 01 重新定位為模板選用路由；移除與 POC 線衝突的簽核 Gate 與雙模式，修正 7 個不存在的檔名引用；使用流程從線性強制鏈改為「00 入口 → A／B／C／Pilot 分岔」 |
 | v3.2 | 2026-08-05 | 新增 00 需求護身符（角色 × FR × NFR）；INDEX 流程與角色表對齊 |
 | v3.1 | 2026-05-26 | 模板 05 升 v2.0：依實戰回灌補齊 C4 嚴格規則、命名防呆、Sequence/Deployment 必填、DDD 戰略+戰術雙層、跨文件一致性 checklist |
