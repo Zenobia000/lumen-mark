@@ -78,5 +78,6 @@ main（通用）是 harness 真相源；Pilot（`refactor/document-driven-ecosys
 
 | 日期 | 動作 | 結果 |
 |---|---|---|
+| 2026-12-12 | 引入 agent-skills-starter：4 個 skill（prototype／wizard／refactor／handoff，改名 `sunnydata-*`）、兩支 PreToolUse git guard、`.githooks/`、`scripts/check*.sh`。拒絕 compass 與 tracker 編排（見 `.out-of-scope/`）| 未新增常駐規則；`.claude/CLAUDE.md` 的 hooks 一行改寫（零註冊 → 兩支 guard）|
 | 2026-08-05 | 從 Pilot 移植**通用工程紀律**（接縫詞彙、垂直切片、兩軸 review、TDD 反模式、context 衛生、wayfind、問卷、ADR 三條件閘）。不搬 Excel 看板、追溯 ID、簽核閘、證據閉環 | 未新增常駐規則，只加路由指標；211 行不變 |
 | 2026-08-04 | 從 Pilot 移植消融後的 harness：刪 16 commands、18 output-styles、6 hooks、`context/`／`coordination/`／`taskmaster-data/`、7 份舊 rules | 常駐面 443 → 211（−52%）；`.claude/` 82,955 → 70,348 行、345 → 306 檔 |

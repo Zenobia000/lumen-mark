@@ -12,7 +12,7 @@
 
 </div>
 
-> 一套開箱即用的 Claude Code 開發配置模板 — **28 個按需載入的 Skills、18 份工程文件模板、~237 行常駐面**。
+> 一套開箱即用的 Claude Code 開發配置模板 — **32 個按需載入的 Skills、18 份工程文件模板、~237 行常駐面**。
 > 為快速 POC 設計：能力全都在，但不帶文件治理的硬邊界。複製到新專案，直接啟動。
 
 ---
@@ -27,9 +27,14 @@ cp -r claude-Godzilla-z/.claude your-project/.claude
 cp .mcp.json.linux.example .mcp.json   # Linux
 cp .mcp.json.windows.example .mcp.json # Windows
 
-# 3. 啟動
+# 3. 打開 Git 層閘門（每個 clone 一次）
+git config core.hooksPath .githooks
+
+# 4. 啟動
 claude
 ```
+
+改過 skill 或 hook 後跑 `bash scripts/check.sh`。
 
 ### 全域共用 Skills（選用）
 
@@ -55,12 +60,14 @@ CLAUDE.md                  # repo 入口：這是什麼、怎麼開始、預設�
 ├── PLAYBOOK.md            # 三條路線走查、決策點、常見錯誤（用法）
 ├── ABLATION.md            # 常駐面消融紀錄（每條規則的失敗證據）
 ├── rules/           (5)   # 永遠生效的常駐規則，共 175 行
-├── skills/          (28)  # 按需載入的能力庫（sunnydata-* / community-*）
+├── skills/          (32)  # 按需載入的能力庫（sunnydata-* / community-*）
 ├── agents/          (8)   # 需要隔離 context 或權限時才派出
 ├── output-styles/   (1)   # 只改呈現，不承載流程
-├── hooks/                 # 零註冊，只留設計指南
-├── settings.json          # 最小權限基線 + 敏感路徑 deny
+├── hooks/                 # 兩支 git guard（PreToolUse）+ 設計指南
+├── settings.json          # 最小權限基線 + 敏感路徑 deny + guard 登記
 └── statusline*.sh         # StatusLine（Windows / Linux）
+.githooks/                 # Git 層閘門（人與 agent 都擋）；需 git config core.hooksPath .githooks
+scripts/check.sh           # 一鍵檢查：skill frontmatter、INDEX.md 路由同步、guard 回歸規格
 ```
 
 **沒有 `commands/`、`context/`、`coordination/`、`taskmaster-data/`** —— 那些是為弱模型寫的鷹架，在前緣模型上壓縮解空間、製造規則間的猶豫。理由與消融方法見 [.claude/ABLATION.md](.claude/ABLATION.md)。

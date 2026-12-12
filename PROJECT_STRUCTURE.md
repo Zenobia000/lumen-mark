@@ -14,6 +14,9 @@ claude-Godzilla-z/
 ├── MCP_SETUP_GUIDE.md                  # MCP Server 設定指南
 ├── .mcp.json.windows.example           # MCP 範本（Windows）
 ├── .mcp.json.linux.example             # MCP 範本（Linux）
+├── THIRD-PARTY-NOTICES.md              # 引入的 MIT 第三方聲明（不可刪）
+├── .githooks/                          # Git 層閘門：pre-commit（.env／金鑰）、pre-push（main 非快轉）
+├── scripts/                            # check.sh 一鍵檢查、check-skill-map.sh 路由同步
 │
 ├── .claude/                            # Claude Code 核心配置
 │   ├── CLAUDE.md                       # 元件責任、維護契約、Runtime Context
@@ -23,7 +26,7 @@ claude-Godzilla-z/
 │   ├── README.md                       # `.claude/` 生態系責任分層
 │   ├── OUTPUT_STYLES.md                # Output Style 使用說明
 │   ├── STATUSLINE_GUIDE.md             # StatusLine 平台差異與測試
-│   ├── settings.json                   # 最小權限基線 + 敏感路徑 deny
+│   ├── settings.json                   # 最小權限基線 + 敏感路徑 deny + guard 登記
 │   ├── statusline.sh                   # StatusLine（Windows）
 │   ├── statusline-linux.sh             # StatusLine（Linux/WSL2）
 │   │
@@ -34,10 +37,10 @@ claude-Godzilla-z/
 │   │   ├── language-register.md        # 文件的 L1/L2/L3 語域
 │   │   └── plain-language-answers.md   # 對話語域：何時翻到決策層
 │   │
-│   ├── skills/          (28 個，按需載入)
+│   ├── skills/          (32 個，按需載入)
 │   │   ├── INDEX.md                    # 情境路由表
 │   │   ├── adhd-dev-mode/              # 輸出密度治理
-│   │   ├── sunnydata-*/       (18)     # 軟體工程能力庫
+│   │   ├── sunnydata-*/       (22)     # 軟體工程能力庫
 │   │   └── community-*/       (9)      # 社群 UI／UX／效能能力
 │   │
 │   ├── agents/          (8 個，需要隔離時才派出)
@@ -54,7 +57,9 @@ claude-Godzilla-z/
 │   │   └── 15-Vision-output.md         # 唯一呈現樣式
 │   │
 │   ├── hooks/
-│   │   └── README.md                   # Hook 設計指南（零註冊）
+│   │   ├── README.md                   # Hook 設計指南與准入標準
+│   │   ├── guard-git.sh / guard-secrets.sh   # PreToolUse git guard
+│   │   └── test-guard-*.sh             # guard 回歸規格
 │   │
 │   └── mcp-configs/
 │       └── README.md                   # MCP 推薦清單

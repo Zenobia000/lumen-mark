@@ -21,6 +21,10 @@
 | 想法太大、一個 session 裝不下，**連要問什麼都還不確定** | `sunnydata-wayfind` | 不是 `sunnydata-design`——後者探索一個你握得住的問題；wayfind 給你握不住的那種，而且產決策不產方案 |
 | 答案在**人**身上，不在任何文件裡 | `sunnydata-questionnaire` | 不是自己猜——猜出來的被當成事實記下去，比沒答案更貴 |
 | 要求可能有兩種讀法，或一個想法要先被戳破再投入 | `sunnydata-provoke` | 不是 `sunnydata-design`——後者探索並產出方案；provoke 只在**投入前**施壓，產決策空間不產方案 |
+| 設計問題在紙上定不下來，要跑起來才知道 | `sunnydata-prototype` | 不是 `sunnydata-design`——prototype 只答**一個**問題，程式碼用完即丟、不寫測試 |
+| 行為對、結構錯，要重整 | `sunnydata-refactor`（使用者觸發） | 不是 `sunnydata-architecture-review`——後者**找**哪裡該動、跨模組；refactor 是凍結護網下一次一個轉換 |
+| 一段程序只有人能做（金鑰、Supabase 開通、第三方後台） | `sunnydata-wizard` | agent 自己能做的步驟不要放進精靈 |
+| 工作要移動到新 session／新 repo／同事手上 | `sunnydata-handoff`（使用者觸發） | 不是 `/compact`——後者原地繼續；handoff 寫在 repo **外**，不是影子文件 |
 | 開分支 / 收尾開 PR | `sunnydata-branch-lifecycle` | |
 | 容器化、CI/CD、部署 | `sunnydata-infrastructure` | |
 | 前端 UI | `sunnydata-shadcn-ui`、`community-*` | |
@@ -64,6 +68,10 @@
 | 撥霧 | `sunnydata-wayfind` | 太大又太模糊、一個 session 裝不下的工作 |
 | 問卷 | `sunnydata-questionnaire` | 把你答不出來的決策變成給別人填的問卷 |
 | 施壓 | `sunnydata-provoke` | 動手前攤模糊（只問會改變產出的），或對已成形的想法跑五軸並收斂 |
+| 原型 | `sunnydata-prototype` | 用完即丟的程式回答一個設計問題 |
+| 重構 | `sunnydata-refactor` | 特徵測試護網、一次一個轉換、綠燈即 commit（使用者觸發） |
+| 精靈 | `sunnydata-wizard` | 產生互動 bash 腳本，帶人走完只有人能做的步驟 |
+| 交接 | `sunnydata-handoff` | 對話壓縮成 repo 外的交接檔，給新 session 接手（使用者觸發） |
 | 基礎設施 | `sunnydata-infrastructure` | 容器、CI/CD、部署與生產就緒 |
 | 分支生命週期 | `sunnydata-branch-lifecycle` | worktree、commit、PR／merge 收尾 |
 | 深度研究 | `sunnydata-deep-research` | 需要多個權威來源的調查 |
@@ -129,5 +137,7 @@
 | `sunnydata-design` 垂直切片段 | 同上，`to-tickets` | MIT | 切片判準與 expand-contract 序列為概念引用 |
 | `sunnydata-testing` 接縫與反模式段 | 同上，`tdd` | MIT | 概念引用，措辭重寫 |
 | `.claude/WORKFLOW.md` Context 衛生段 | 同上，`ask-matt` 的 context hygiene / smart zone | MIT | 概念引用，改綁 `sunnydata-design` 兩階段 |
+| `sunnydata-prototype`、`sunnydata-wizard`（含 `template.sh`）、`sunnydata-refactor`、`sunnydata-handoff` | [Zenobia000/agent-skills-starter](https://github.com/Zenobia000/agent-skills-starter) `11dce48` 的 `prototype`／`wizard`／`refactor`／`handoff`，其上游為 [luca-skills](https://github.com/Luca0x5755/luca-skills) `1434be8` ← mattpocock/skills | MIT（聲明見根目錄 `THIRD-PARTY-NOTICES.md`） | 手動 diff 上游；已改名 `sunnydata-*`、正文改繁中、交叉引用改接本專案 skill 與 `rules/git-workflow.md`、加入本專案設計約束 |
+| `.claude/hooks/guard-*.sh`＋`test-*.sh`、`.githooks/`、`scripts/check*.sh` | 同上 | MIT | guard 改為 jq→Python 退路、放行 `reset --hard backup/*`、matcher 加 PowerShell；`check-skill-map.sh` 加 `BARE_NAME_RE` 以讀本檔的無斜線寫法 |
 
 全域共用：把 skill 目錄 symlink 到 `~/.claude/skills/`，檔案實體留在專案內（版控追得到），全域只放捷徑。

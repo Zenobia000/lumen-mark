@@ -1,6 +1,19 @@
 # Hooks 指南
 
-基礎模板預設**不啟用任何 Hook**。目前 `.claude/settings.json` 沒有 `hooks` 設定；Claude Code 的原生工具、Skills、Tasks、sessions 與 permissions 足以處理一般開發流程。
+本專案只登記**兩支 PreToolUse guard**（matcher `Bash|PowerShell`），其餘一律不啟用；Claude Code 的原生工具、Skills、Tasks、sessions 與 permissions 足以處理一般開發流程。
+
+| Hook | 擋什麼 | 回歸規格 |
+| --- | --- | --- |
+| `guard-git.sh` | `git add -A`／`git add .`、force push、`reset --hard` 到 `HEAD` 與 `backup/*` 以外的目標、`commit --no-verify`、`gh pr merge`（含 REST 後門） | `test-guard-git.sh` |
+| `guard-secrets.sh` | staged diff 新增行出現憑證字面值（`PASSWORD = "..."` 這類）時擋 `git commit` | `test-guard-secrets.sh` |
+
+兩支都滿足下方五項准入：確定性（regex 比對）、低頻（只看 git／gh 指令，其餘立即 exit 0）、靜默（放行無輸出）、有界（timeout 10s，無寫入）、不可取代（permissions 只能整條指令 allow/deny，無法表達「`reset --hard` 只准 `HEAD`」）。
+
+解析 stdin JSON 優先用 `jq`，沒有就退到 Python（本專案 Windows 機器預設沒 jq——上游版本在那裡會**靜默放行全部指令**）。兩者都沒有時 fail-open 並在 stderr 留一行警告。
+
+人手的 Git 層閘門在根目錄 `.githooks/`（pre-commit 擋 `.env`／私鑰／已知格式 API key，pre-push 擋對 main 的非快轉），每個 clone 要自己 `git config core.hooksPath .githooks` 才生效。
+
+來源：[Zenobia000/agent-skills-starter](https://github.com/Zenobia000/agent-skills-starter)（MIT），修改處見 `skills/INDEX.md` 外部來源表。
 
 舊 TaskMaster、session 計時、Agent monitor、prompt 建議與 context 注入腳本均已刪除（歷史版本在 git history）。本目錄只保留這份設計指南。
 
@@ -49,16 +62,10 @@ Hook 只適合下列特性同時成立的事件：
 - 以 mock JSON 測試成功、拒絕、無關事件與缺少欄位。
 - 在啟用前檢查是否造成隱性寫入、網路請求或循環觸發。
 
-## 驗證目前為零 Hook
+## 驗證
 
 ```bash
-jq 'has("hooks")' .claude/settings.json
+bash scripts/check.sh      # 含兩支 guard 的回歸規格與 skill 路由同步檢查
 ```
 
-預期輸出：
-
-```text
-false
-```
-
-若未來確實需要 Hook，請以單一 guardrail、單一 owner 的小變更加入，並同步更新本指南。不要恢復舊 TaskMaster runtime。
+若未來確實需要更多 Hook，請以單一 guardrail、單一 owner 的小變更加入，附 `test-*.sh`，並同步更新本指南。不要恢復舊 TaskMaster runtime。
