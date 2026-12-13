@@ -39,7 +39,7 @@
 | 500 | `CONFIG_ERROR` | 模式、provider 或切段設定無效（取代 POC `INVALID_CARD_MODE`、`OLLAMA_CONFIG_ERROR`、`RAG_CONFIG_ERROR`） | false | TO-BE |
 | 500 | `INTERNAL_ERROR` | 非預期錯誤 | true | AS-IS |
 | 502 | `PROVIDER_UNAVAILABLE`／`PROVIDER_HTTP_ERROR`／`PROVIDER_INVALID_RESPONSE` | 供應商錯誤（取代 POC `OLLAMA_*`） | true | TO-BE |
-| 502 | `CITATION_INVALID` | 回覆含不存在的引用編號 | true | TO-BE（衝突 #6） |
+| 502 | `CITATION_INVALID` | 回覆含不存在的引用編號 | true | AS-IS（R2，衝突 #6） |
 | 504 | `PROVIDER_TIMEOUT` | 逾時（值待 Q-002） | true | TO-BE |
 
 > 錯誤碼改名理由：provider 名稱不應進契約（ADR-004 防腐層）。POC 測試裡的 `OLLAMA_*` 斷言要一併改。
@@ -177,7 +177,7 @@ POC 無此端點（缺口 G-2）。
 | --- | --- | --- |
 | `result_status` | `answered`／`insufficient_evidence`／`error`（`index_not_ready` 另見錯誤碼） | TO-BE（POC 為布林 `insufficient`） |
 | `insufficient_evidence` | 檢索階段判定證據不足時**不呼叫生成**；回 `hint` 提示補選 | TO-BE（POC 由模型自報，MVP-13） |
-| `citations[]` | 只含已校驗者；`spans` 為錨點；任一引用編號不存在 → 整則 `CITATION_INVALID`（可重試），不顯示答案 | TO-BE（POC：丟棄無效編號、補列漏列編號——後者保留） |
+| `citations[]` | 只含已校驗者；`spans` 為錨點；任一引用編號不存在 → 整則 `CITATION_INVALID`（可重試），不顯示答案 | AS-IS（R2；補列漏列的有效編號保留） |
 | `retrieved[]` | 依分數排序；`n` 對應答案內 `[n]`；`paragraph_index` 舊欄保留給只看段落的程式 | AS-IS |
 | `round_sources` | 顯示的來源 = 有效引文指向的 `snapshot_id`（MVP-16） | TO-BE |
 | `models`、`timings_ms` | 量測與除錯 | AS-IS |
