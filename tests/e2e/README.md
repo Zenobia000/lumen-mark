@@ -10,14 +10,14 @@ PowerShell
 
 ```powershell
 curl.exe -fL -o tests/fixtures/baguo_94637400.html 'https://zh.wikipedia.org/zh-tw/%E5%85%AB%E5%9C%8B%E8%81%AF%E8%BB%8D?oldid=94637400'
-python -m http.server 8794 --bind 127.0.0.1
+python scripts/tools/serve.py
 ```
 
 macOS / Linux / WSL
 
 ```bash
 curl -fL -o tests/fixtures/baguo_94637400.html 'https://zh.wikipedia.org/zh-tw/%E5%85%AB%E5%9C%8B%E8%81%AF%E8%BB%8D?oldid=94637400'
-python -m http.server 8794 --bind 127.0.0.1
+python scripts/tools/serve.py
 ```
 
 開啟 <http://127.0.0.1:8794/tests/e2e/browser/e2e.html>，確認每一列都是 PASS。

@@ -10,7 +10,7 @@ from pathlib import Path
 HOST = "127.0.0.1"   # 只有這台電腦連得到
 PORT = 8794
 ROOT = Path(__file__).resolve().parents[2]
-STATIC_DIRS = tuple(ROOT / subdir for subdir in ("extension", "tests/browser", "tests/fixtures"))
+STATIC_DIRS = tuple(ROOT / subdir for subdir in ("extension", "tests/e2e", "tests/fixtures"))
 
 
 class NoCacheHandler(SimpleHTTPRequestHandler):
