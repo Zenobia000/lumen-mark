@@ -87,6 +87,15 @@ class TestLoopbackEndpoint(unittest.TestCase):
         for url in ("http://ollama.example:11434", "http://192.168.1.20:11434", "http://10.0.0.5",
                     "http://0.0.0.0:11434", "http://127.0.0.1.evil.com", "http://localhost.evil.com",
                     "", "not a url", "http://[::1"):
+                self.assertFalse(is_loopback_endpoint(url))
+
+    def test_ambiguous_urls_are_never_local(self):
+        """授權判斷與實際連線看到的主機可能不同 → 一律當遠端。"""
+        for url in ("http://evil.example\\@127.0.0.1", "http://evil.example\\@127.0.0.1:11434/api",
+                    "http://user@127.0.0.1:11434", "http://127.0.0.1@evil.example",
+                    "http://evil.example#@127.0.0.1", "http://127.0.0.1 :11434", " http://127.0.0.1",
+                    "http://127.0.0.1\t.evil.example", "http://127.0.0.1\n", "http://127.0.0.1\x00",
+                    "http://localhost\\.evil.example", "http://127.0.0.1\x7f"):
             with self.subTest(url=url):
                 self.assertFalse(is_loopback_endpoint(url))
 
