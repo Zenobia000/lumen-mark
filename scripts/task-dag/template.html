@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MVP 任務相依圖</title>
+<meta name="claude:search" content="Smart Highlight MVP 的任務相依圖（DAG）與產品 roadmap。每張卡是一個工作包或切片，標示負責角色、週次、建議模型與 effort、審查等級，線條代表依賴。可以依週次或平行波次排列，點卡片看上下游，也可以切到 roadmap 分頁看 M2～M4 的切片與啟動閘。類似甘特圖或看板的依賴網路圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;600&family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--bg2:#121d45;--line:#24326a;--ink:#eef1fb;--mute:#9aa6cf;
+--r0:#4fc1c6;--r1:#f7e463;--r2:#e8452c;--hu:#3b4fd8;--done:#3a4570;--acc:#f7e463}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Red Hat Text","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans TC",sans-serif;font-weight:800;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px)}h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:12px}h3{font-size:18px}
+.band{padding-block:clamp(22px,3.4vw,48px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+p{margin:.4em 0}.mute{color:var(--mute)}
+.lead{max-width:70ch;font-size:17px;margin-top:12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:22px}
+.fig b{display:block;font:800 clamp(30px,3.6vw,44px)/1 "Red Hat Display",sans-serif}
+.fig span{font-size:14px;color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+button,select{font:600 15px "Red Hat Text","Noto Sans TC",sans-serif;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label.chk{display:flex;align-items:center;gap:6px;font-size:15px;min-height:44px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+@media(max-width:1000px){.board{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:10px;background:#0d1840}
+svg{display:block}
+.card rect.box{rx:7}
+.card{cursor:pointer}
+.card text{font:600 12px "Red Hat Text","Noto Sans TC",sans-serif;fill:var(--ink)}
+.card text.id{font:800 12.5px "Red Hat Display",sans-serif}
+.card text.sm{font:400 11px "Red Hat Text","Noto Sans TC",sans-serif;fill:var(--mute)}
+.dim{opacity:.16}
+.edge{fill:none;stroke:#7f8cc4;stroke-width:1.4;opacity:.55}
+.edge.contract{stroke-dasharray:6 4;stroke:var(--r0);opacity:.9}
+.edge.added{stroke-dasharray:2 3}
+.edge.gate{stroke:var(--r2);opacity:0}.edge.gate.on{opacity:.85}
+.edge.cp{stroke:var(--acc);stroke-width:3;opacity:1}
+.edge.on{opacity:1;stroke-width:2.2}
+.lane{font:800 13px "Red Hat Display","Noto Sans TC",sans-serif;fill:var(--mute)}
+.colh{font:800 14px "Red Hat Display",sans-serif;fill:var(--ink)}
+aside{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px;align-self:start;position:sticky;top:12px}
+@media(max-width:1000px){aside{position:static}}
+aside dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 10px;margin:10px 0;font-size:14px}
+aside dt{color:var(--mute)}aside dd{margin:0}
+aside ul{padding-left:18px;margin:6px 0;font-size:14px}
+a{color:var(--r0)}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font:700 12px "Red Hat Text",sans-serif;color:#0b1433}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:var(--mute)}
+.key i{display:inline-block;width:26px;height:0;border-top:2px solid #7f8cc4;vertical-align:middle;margin-right:6px}
+.key i.c{border-top:2px dashed var(--r0)}.key i.a{border-top:2px dotted #7f8cc4}.key i.p{border-top:4px solid var(--acc)}
+.key s{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;text-decoration:none}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:18px}
+.panel h3{margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.bar{height:22px;background:#0d1840;border-radius:4px;position:relative;margin:3px 0}
+.bar div{height:100%;border-radius:4px}
+.bar em{position:absolute;left:8px;top:1px;font:600 13px "Red Hat Text",sans-serif;font-style:normal;color:#0b1433}
+.loadrow{display:grid;grid-template-columns:4.2em repeat(4,minmax(0,1fr));gap:6px;align-items:center;font-size:13px}
+.ask li{margin-bottom:8px}
+.scroll a{flex:none}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.card,.edge{transition:opacity .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1><span id="h-w0">27</span> 張票第一天就能同時開工，關鍵路徑從 <span id="h-cp0">11.5</span> 天縮短到 <span id="h-cp">10</span> 天</h1>
+<p class="lead">MVP 的 <span id="h-open">73</span> 個待辦工作包，加上整個產品 roadmap 的 <span id="h-road">50</span> 個切片。先定契約、再放寬 6 條「前端等後端」的依賴，讓 BE、AI、EXT 對著同一份契約平行開發，最後由 QA 的驗收票負責匯合。每張卡都標了建議的模型與 effort，以及審查等級：R0 自動合併、R1 由 Codex 審查加 PM 決定、R2 由人審。</p>
+<div class="figs" id="figs"></div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<nav aria-label="分頁">
+<button id="t-mvp" aria-pressed="true">MVP 工作包</button>
+<button id="t-road" aria-pressed="false">產品 roadmap</button>
+<span style="flex:1"></span>
+<span id="mvpctl" style="display:contents">
+<select id="layout" aria-label="排列方式"><option value="wave">依平行波次</option><option value="week">依週次</option></select>
+<select id="frev" aria-label="審查等級"><option value="">全部審查等級</option><option>R0</option><option>R1</option><option>R2</option><option value="none">人工／PM</option></select>
+<label class="chk"><input type="checkbox" id="fdone"> 顯示已完成</label>
+</span>
+</nav>
+<div class="board">
+<div><div class="scroll" id="sc"><svg id="g" role="img" aria-label="任務相依圖：卡片是工作包，線是依賴，黃色粗線是關鍵路徑"></svg></div>
+<div class="key" id="key"></div></div>
+<aside id="side" aria-live="polite"><h3>點一張卡</h3><p class="mute">會標出它的上游與下游，並在這裡顯示模型、審查等級、依賴與來源。</p></aside>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>三條規則：怎麼平行、用哪個模型、誰來審</h2>
+<div class="grid3">
+<div class="panel"><h3>放寬的 6 條依賴（虛線）</h3><table class="stack"><thead><tr><th>工作包</th><th>原本等</th><th>改成等</th><th>匯合</th></tr></thead><tbody id="relax"></tbody></table>
+<p class="mute" style="font-size:14px">契約票 4.1.3、4.2.7 和規格票 4.2.4 提前到 W1；4.2.2 提前到 W1；6.2.2 的 BDD 骨架從 W2 開始。</p></div>
+<div class="panel"><h3>模型與 effort</h3><table><thead><tr><th>等級</th><th>模型</th><th>張數</th><th>由誰做</th></tr></thead><tbody id="tiers"></tbody></table>
+<p class="mute" style="font-size:14px">同一張票被審查退回兩次，模型就往上升一級。Fable 不用。</p></div>
+<div class="panel"><h3>審查等級</h3><table><thead><tr><th>等級</th><th>張數</th><th>審查</th><th>合併</th></tr></thead><tbody id="revs"></tbody></table>
+<p class="mute" style="font-size:14px">實際等級由 PR 改到的檔案決定，取它和票上等級中較嚴的一個。</p></div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>各角色每週負載：EXT 在 W3、QA 在 W4 仍然最滿</h2>
+<p class="mute">每週上限 4 人日。調整後 EXT 在 W3 從 5.0 降到 4.0；QA 在 W4 是 4.25，超出 0.25，用 W4 前半的緩衝吸收。</p>
+<div id="load" style="margin-top:12px"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>開票前要你確認的 5 件事</h2>
+<ol class="ask" id="ask">
+<li><b>6 條放寬的依賴</b>（虛線）可以嗎？代價是 EXT、AI 先對著契約和替身開發，真正的整合錯誤要到 QA 匯合票才會現形。</li>
+<li><b>模型等級</b>：13 張 H 級（Opus、high）給常駐 session，其餘派 subagent。有沒有哪張你覺得該升或該降？</li>
+<li><b>審查等級</b>：17 張 R2 由你合併，其中包含所有契約、授權、預算、DS2 migration 和 CI。R0 的 20 張只要 CI 綠燈就自動合併。</li>
+<li><b>M1 結案的 4 個切片</b>（A-5、B-7、C-3、S1-4）在 WBS 只對到一部分工作包。要不要補進 WBS，還是併到 5.3.x 與 7.1.6？</li>
+<li><b>Roadmap 的閘與跨模組依賴</b>：M2 全部被「M2 啟動條件」擋住；E-1 帳號隔離擋住 B-9、C-5、D-4、E-2、E-3、F-5、G-3、S3-6；J-1、J-2 被 E-1 和 I-1 擋住。</li>
+</ol>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>全部待辦工作包</h2>
+<div class="scroll" style="border:0;background:none"><table class="stack"><thead><tr><th>編號</th><th>票</th><th>任務</th><th>角色</th><th>週</th><th>工時</th><th>模型／effort</th><th>審查</th><th>等誰</th></tr></thead><tbody id="list"></tbody></table></div>
+<p class="mute" style="font-size:14px;margin-top:12px">來源：docs/16_wbs_development_plan.md v0.3 §3，以及 docs/srs/SRS-*.md §1.5 切片追蹤表，2026-12-13 解析。週次的日期仍是假設（W1 = 12/14）。</p>
+</div></section>
+
+<script>
+{
+const D = __DATA__;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NS = 'http://www.w3.org/2000/svg';
+const T = Object.fromEntries(D.tasks.map(t => [t.id, t]));
+const ISS = D.issues || {};
+const iss = k => ISS[k] ? `<a href="https://github.com/Zenobia000/lumen-mark/issues/${ISS[k]}">#${ISS[k]}</a>` : '';
+const open = D.tasks.filter(t => t.status !== '完成');
+const ROLES = ['ARCH','BE','AI','EXT','UX','QA','PM','USER'];
+const lane = t => { const o = t.owner.split(/[、,]/)[0].trim(); return ROLES.includes(o) ? o : 'PM'; };
+const revColor = r => ({R0:'var(--r0)',R1:'var(--r1)',R2:'var(--r2)'})[r] || 'var(--hu)';
+const cp = new Set(D.critical_path);
+const cpEdge = new Set(D.critical_path.slice(1).map((n,i) => D.critical_path[i] + '>' + n));
+const tierName = {H:'H · Opus high',M:'M · Sonnet medium',L:'L · Sonnet low',XL:'XL · Haiku low',HUMAN:'人工',PM:'PM'};
+const modelTxt = t => t.model ? `${t.model} · ${t.effort}` : (t.tier === 'HUMAN' ? '人工' : 'PM');
+
+// ----- figures -----
+const cnt = (arr, f) => arr.reduce((m, x) => (m[f(x)] = (m[f(x)] || 0) + 1, m), {});
+const rc = cnt(open, t => t.review || 'none'), tc = cnt(open, t => t.tier);
+const wave0 = open.filter(t => t.wave === 0).length;
+[['#h-w0', wave0], ['#h-cp0', D.critical_days_original], ['#h-cp', D.critical_days], ['#h-open', open.length], ['#h-road', D.slices.filter(s => s.scope === 'roadmap').length]].forEach(([k, v]) => $(k).textContent = v);
+$('#figs').innerHTML = [
+  [open.filter(t => t.ticket).length, 'MVP 工作包票'],
+  [wave0, '第一天可同時開工'],
+  [D.critical_days + ' 天', `關鍵路徑（原 ${D.critical_days_original} 天）`],
+  [`${rc.R0} · ${rc.R1} · ${rc.R2}`, 'R0 · R1 · R2 張數'],
+  [D.slices.filter(s => s.scope === 'roadmap').length, 'roadmap 切片票'],
+].map(([b, s]) => `<div class="fig"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+
+// ----- rule tables -----
+$('#relax').innerHTML = Object.entries(D.relax).map(([k, [o, n, j]]) => `<tr><td>${k}</td><td>${o}</td><td>${n}</td><td>${j}</td></tr>`).join('');
+const who = {H:'常駐 session',M:'subagent',L:'subagent',XL:'subagent',HUMAN:'你',PM:'小金'};
+$('#tiers').innerHTML = ['H','M','L','XL','HUMAN','PM'].map(k => `<tr><td>${k}</td><td>${esc(tierName[k].split(' · ').slice(1).join(' · ') || tierName[k])}</td><td>${tc[k] || 0}</td><td>${who[k]}</td></tr>`).join('');
+const revRows = [['R0','CI 綠燈，不跑 Codex','我自動合併'],['R1','CI＋Codex 一般審查，我處理每條發現','我合併'],['R2','CI＋Codex 資安／架構審查＋資安稽核','你']];
+$('#revs').innerHTML = revRows.map(([r, a, b]) => `<tr><td><span class="tag" style="background:${revColor(r)}">${r}</span></td><td>${rc[r]}</td><td>${a}</td><td>${b}</td></tr>`).join('');
+
+// ----- load bars -----
+const W = ['W1','W2','W3','W4'];
+$('#load').innerHTML = `<div class="loadrow mute"><span></span>${W.map(w => `<span>${w}</span>`).join('')}</div>` +
+  ROLES.filter(r => D.load[r]).map(r => `<div class="loadrow"><b>${r}</b>${W.map(w => {
+    const v = D.load[r][w] || 0, over = v > 4;
+    return `<div class="bar" title="${r} ${w} ${v}d"><div style="width:${Math.min(100, v / 5 * 100)}%;background:${over ? 'var(--r2)' : 'var(--r0)'}"></div><em style="color:${v < 1.2 ? 'var(--ink)' : '#0b1433'}">${v ? v.toFixed(2).replace(/\.?0+$/, '') : ''}</em></div>`;
+  }).join('')}</div>`).join('');
+
+// ----- list -----
+$('#list').innerHTML = open.filter(t => t.ticket).map(t => `<tr><td>${esc(t.id)}</td><td>${iss(t.id)}</td><td>${esc(t.title)}</td><td>${esc(t.owner)}</td><td>${esc(t.week)}</td><td>${t.days}d</td><td>${esc(modelTxt(t))}</td><td>${t.review ? `<span class="tag" style="background:${revColor(t.review)}">${t.review}</span>` : ''}</td><td>${esc(t.deps.map(e => e.src + (e.kind === 'contract' ? '（契約）' : '')).join('、'))}</td></tr>`).join('');
+
+// ----- graph -----
+const svg = $('#g');
+let view = location.hash === '#roadmap' ? 'road' : 'mvp', sel = null;
+const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p && p.append(e); return e; };
+const short = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+const fit = (s, px) => { let w = 0, o = ''; for (const ch of s) { w += /[\x00-\xff]/.test(ch) ? 7 : 12.5; if (w > px) return o + '…'; o += ch; } return o; };
+
+function layoutMvp() {
+  const showDone = $('#fdone').checked, fr = $('#frev').value, by = $('#layout').value;
+  const nodes = D.tasks.filter(t => (showDone || t.status !== '完成'));
+  const col = t => t.status === '完成' ? 0 : by === 'wave' ? t.wave + (showDone ? 1 : 0) : Math.max(0, W.indexOf((t.week.match(/W\d/) || ['W4'])[0])) + (showDone ? 1 : 0);
+  const cols = by === 'wave' ? [...(showDone ? ['已完成'] : []), ...Array.from({length: Math.max(...open.map(t => t.wave)) + 1}, (_, i) => `波次 ${i + 1}`)] : [...(showDone ? ['已完成'] : []), ...W];
+  return {nodes: nodes.map(t => ({id: t.id, row: lane(t), col: col(t), t, faded: fr && (fr === 'none' ? t.review : t.review !== fr)})), cols, rows: ROLES,
+    edges: nodes.flatMap(t => t.deps.filter(e => nodes.includes(T[e.src])).map(e => ({a: e.src, b: t.id, kind: e.kind})))};
+}
+function layoutRoad() {
+  const MS = ['MVP','M1 結案','M2','M3','M4','條件式','Backlog'];
+  const mods = [...new Set(D.slices.map(s => s.module))].sort((a, b) => (a === 'S') - (b === 'S') || a.localeCompare(b));
+  const nodes = D.slices.map(s => ({id: s.id, row: s.module, col: MS.indexOf(s.milestone), s}))
+    .concat(D.gates.map(g => ({id: g.id, row: '閘', col: MS.indexOf(g.milestone), g})));
+  const ids = new Set(nodes.map(n => n.id));
+  const edges = [...D.slices, ...D.gates].flatMap(x => x.deps.filter(e => ids.has(e.src)).map(e => ({a: e.src, b: x.id, kind: e.kind})));
+  return {nodes, cols: MS, rows: ['閘', ...mods], edges};
+}
+
+function draw() {
+  const L = view === 'mvp' ? layoutMvp() : layoutRoad();
+  const CW = view === 'mvp' ? 196 : 200, CH = 50, GX = 34, GY = 8, LW = 64, HH = 34;
+  const cellN = {}; L.nodes.forEach(n => { const k = n.row + '|' + n.col; n.k = cellN[k] = (cellN[k] || 0) + 1; });
+  const rowH = Object.fromEntries(L.rows.map(r => [r, Math.max(1, ...L.nodes.filter(n => n.row === r).map(n => cellN[n.row + '|' + n.col])) * (CH + GY) + 18]));
+  let y = HH; const rowY = {}; L.rows.forEach(r => { rowY[r] = y; y += rowH[r]; });
+  const Wd = LW + L.cols.length * (CW + GX) + 10, Ht = y + 6;
+  svg.setAttribute('viewBox', `0 0 ${Wd} ${Ht}`); svg.setAttribute('width', Wd); svg.setAttribute('height', Ht);
+  svg.innerHTML = '';
+  L.cols.forEach((c, i) => { const x = LW + i * (CW + GX); el('rect', {x: x - GX / 2, y: 0, width: CW + GX, height: Ht, fill: i % 2 ? 'transparent' : 'rgba(255,255,255,.025)'}, svg); el('text', {x: x, y: 22, class: 'colh'}, svg).textContent = c; });
+  L.rows.forEach(r => { el('line', {x1: 0, x2: Wd, y1: rowY[r] - 6, y2: rowY[r] - 6, stroke: 'var(--line)'}, svg); el('text', {x: 10, y: rowY[r] + 18, class: 'lane'}, svg).textContent = r; });
+  const pos = {}; const seen = {};
+  L.nodes.forEach(n => { const k = n.row + '|' + n.col; seen[k] = (seen[k] || 0); pos[n.id] = {x: LW + n.col * (CW + GX), y: rowY[n.row] + seen[k]++ * (CH + GY)}; });
+  const eg = el('g', {}, svg), ng = el('g', {}, svg);
+  const edgeEls = L.edges.map(e => {
+    const p = pos[e.a], q = pos[e.b]; if (!p || !q) return null;
+    const x1 = p.x + CW, y1 = p.y + CH / 2, x2 = q.x, y2 = q.y + CH / 2, mx = (x1 + x2) / 2;
+    const d = x2 > x1 ? `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}` : `M${p.x + CW / 2},${p.y + CH} C${p.x + CW / 2},${y2 + 40} ${q.x + CW / 2},${q.y + CH + 40} ${q.x + CW / 2},${q.y + CH}`;
+    const on = view === 'mvp' && cpEdge.has(e.a + '>' + e.b);
+    const pe = el('path', {d, class: `edge ${e.kind}${on ? ' cp' : ''}`}, eg); pe.dataset.a = e.a; pe.dataset.b = e.b; return pe;
+  }).filter(Boolean);
+  const cards = L.nodes.map(n => {
+    const p = pos[n.id], g = el('g', {class: 'card', tabindex: 0, role: 'button', transform: `translate(${p.x},${p.y})`}, ng);
+    g.dataset.id = n.id;
+    let fill, lbl1, lbl2, stroke = 'none';
+    if (n.t) {
+      const t = n.t; fill = t.status === '完成' ? 'var(--done)' : revColor(t.review);
+      lbl1 = t.title; lbl2 = `${t.days}d · ${t.week} · ${t.model ? t.model + ' ' + t.effort : (t.tier === 'HUMAN' ? '人工' : 'PM')}`;
+      if (cp.has(t.id)) stroke = 'var(--acc)';
+      if (n.faded) g.classList.add('dim');
+    } else if (n.s) {
+      const s = n.s; fill = s.scope === 'mvp' ? 'var(--r0)' : '#5d6aa3';
+      lbl1 = s.title.replace(/^MVP-\d+ /, ''); lbl2 = s.scope === 'mvp' ? `MVP · ${s.wbs.length} 個工作包` : `roadmap · ${s.milestone}`;
+    } else { fill = 'var(--r2)'; lbl1 = n.g.title; lbl2 = '啟動閘'; }
+    el('rect', {class: 'box', width: CW, height: CH, rx: 7, fill: 'var(--bg2)', stroke: stroke === 'none' ? 'var(--line)' : stroke, 'stroke-width': stroke === 'none' ? 1 : 2.5}, g);
+    el('rect', {width: 6, height: CH, rx: 3, fill}, g);
+    el('text', {x: 13, y: 18, class: 'id'}, g).textContent = n.id.replace('GATE-', '閘 ');
+    const ox = 13 + n.id.replace('GATE-', '閘 ').length * 7.6 + 8; el('text', {x: ox, y: 18}, g).textContent = fit(lbl1, CW - ox - 8);
+    el('text', {x: 13, y: 38, class: 'sm'}, g).textContent = fit(lbl2, CW - 20);
+    el('title', {}, g).textContent = n.id + ' ' + (n.t ? n.t.title : n.s ? n.s.title : n.g.title);
+    const pick = () => select(n.id, L, cards, edgeEls);
+    g.addEventListener('click', pick); g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
+    return g;
+  });
+  $('#key').innerHTML = view === 'mvp'
+    ? `<span><s style="background:var(--r0)"></s>R0 自動合併</span><span><s style="background:var(--r1)"></s>R1 Codex＋PM</span><span><s style="background:var(--r2)"></s>R2 人審</span><span><s style="background:var(--hu)"></s>人工／PM</span><span><i></i>硬依賴</span><span><i class="c"></i>放寬為契約依賴</span><span><i class="a"></i>補上的依賴</span><span><i class="p"></i>關鍵路徑</span>`
+    : `<span><s style="background:var(--r0)"></s>MVP 切片</span><span><s style="background:#5d6aa3"></s>roadmap 切片（scope:roadmap）</span><span><s style="background:var(--r2)"></s>啟動閘</span><span><i></i>跨模組前置</span><span class="mute">啟動閘的連線要點選卡片才會顯示</span>`;
+  if (sel && pos[sel]) select(sel, L, cards, edgeEls);
+}
+
+function select(id, L, cards, edgeEls) {
+  sel = id;
+  const up = new Set([id]), dn = new Set([id]);
+  const pre = {}, suc = {}; L.edges.forEach(e => { (pre[e.b] ||= []).push(e.a); (suc[e.a] ||= []).push(e.b); });
+  const walk = (s, m, set) => { for (const x of m[s] || []) if (!set.has(x)) { set.add(x); walk(x, m, set); } };
+  walk(id, pre, up); walk(id, suc, dn);
+  const keep = new Set([...up, ...dn]);
+  cards.forEach(c => c.classList.toggle('dim', !keep.has(c.dataset.id)));
+  edgeEls.forEach(e => { const k = keep.has(e.dataset.a) && keep.has(e.dataset.b); e.classList.toggle('dim', !k); e.classList.toggle('on', k); });
+  const n = L.nodes.find(x => x.id === id), side = $('#side');
+  const depList = (deps) => deps.length ? '<ul>' + deps.map(e => `<li>${esc(e.src)}${e.kind === 'contract' ? '（契約）' : e.kind === 'added' ? '（補上）' : ''}${e.note ? `：<span class="mute">${esc(e.note)}</span>` : ''}</li>`).join('') + '</ul>' : '<p class="mute">無，可以立刻開工</p>';
+  const downs = (suc[id] || []);
+  if (n.t) {
+    const t = n.t;
+    side.innerHTML = `<h3>${esc(t.id)} ${esc(t.title)}</h3><dl>${ISS[t.id] ? `<dt>GitHub</dt><dd>${iss(t.id)}</dd>` : ''}
+      <dt>狀態</dt><dd>${esc(t.status)}${t.moved ? '（週次已調整）' : ''}</dd>
+      <dt>角色</dt><dd>${esc(t.owner)}</dd><dt>工時／週</dt><dd>${t.days}d · ${esc(t.week)}</dd>
+      ${t.tier ? `<dt>模型</dt><dd>${esc(tierName[t.tier])}</dd><dt>由誰做</dt><dd>${esc(t.dispatch)}</dd>` : ''}
+      ${t.review ? `<dt>審查</dt><dd><span class="tag" style="background:${revColor(t.review)}">${t.review}</span> ${esc(D.review_why[t.review])}</dd>` : ''}
+      ${t.wave !== undefined ? `<dt>平行波次</dt><dd>第 ${t.wave + 1} 波${cp.has(t.id) ? '，在關鍵路徑上' : ''}</dd>` : ''}
+      <dt>切片</dt><dd>${esc(t.slice)}</dd></dl>
+      <b>等誰</b>${depList(t.deps)}<b>擋住誰</b><p>${downs.length ? esc(downs.join('、')) : '<span class="mute">無</span>'}</p>`;
+  } else if (n.s) {
+    const s = n.s;
+    side.innerHTML = `<h3>${esc(s.id)} ${esc(s.title)}</h3><dl>${ISS['SLICE-' + s.id] ? `<dt>GitHub</dt><dd>${iss('SLICE-' + s.id)}</dd>` : ''}<dt>範圍</dt><dd>${s.scope === 'mvp' ? 'MVP（scope:mvp）' : 'roadmap（scope:roadmap）'}</dd>
+      <dt>里程碑</dt><dd>${esc(s.milestone)}（SRS 寫「${esc(s.when)}」）</dd><dt>需求</dt><dd>${esc(s.reqs)}</dd>
+      <dt>來源</dt><dd>${esc(s.srs)} §1.5</dd>${s.wbs.length ? `<dt>工作包</dt><dd>${esc(s.wbs.join('、'))}</dd>` : ''}</dl>
+      <b>DoD</b><p style="font-size:14px">${esc(s.dod)}</p><b>等誰</b>${depList(s.deps)}<b>擋住誰</b><p>${downs.length ? esc(downs.join('、')) : '<span class="mute">無</span>'}</p>`;
+  } else {
+    side.innerHTML = `<h3>${esc(n.g.title)}</h3><p class="mute">啟動閘 ${iss(n.id)}，擋住其後的切片。</p><b>擋住</b><p>${esc(downs.join('、'))}</p>`;
+  }
+}
+
+function setView(v) {
+  view = v; sel = null;
+  $('#t-mvp').setAttribute('aria-pressed', v === 'mvp'); $('#t-road').setAttribute('aria-pressed', v === 'road');
+  $('#mvpctl').style.display = v === 'mvp' ? 'contents' : 'none';
+  $('#side').innerHTML = '<h3>點一張卡</h3><p class="mute">會標出它的上游與下游，並在這裡顯示細節。</p>';
+  draw();
+}
+$('#t-mvp').addEventListener('click', () => { history.replaceState(null, '', '#mvp'); setView('mvp'); });
+$('#t-road').addEventListener('click', () => { history.replaceState(null, '', '#roadmap'); setView('road'); });
+['layout', 'frev', 'fdone'].forEach(i => $('#' + i).addEventListener('change', () => { sel = null; draw(); }));
+addEventListener('hashchange', () => setView(location.hash === '#roadmap' ? 'road' : 'mvp'));
+setView(view);
+}
+</script>
+</body>
+</html>
