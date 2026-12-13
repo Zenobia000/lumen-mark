@@ -275,7 +275,7 @@
 
   /** 三卡正顯示這段反白的分析 → 一起存；沒有就回傳 null，由 background 收藏後再補。 */
   function shownAnalysis(range) {
-    return lastAnalysis && isSameRange(lastAnalysis.range, range)
+    return lastAnalysis?.data && isSameRange(lastAnalysis.range, range)
       ? { source: "mvp_cards", cards: lastAnalysis.data.cards }
       : null;
   }
@@ -411,7 +411,7 @@
     const mascots = root.__smartHighlightMascots;
     if (!mascots?.setSaveHandler) return;
 
-    const { show, update } = mascots;
+    const { show, update, blocked } = mascots;
     let analyzingRange = null;
 
     mascots.show = (rect) => {
@@ -422,6 +422,11 @@
     mascots.update = (data) => {
       lastAnalysis = { range: analyzingRange, data };
       update(data);
+    };
+    // 403 blocked：三卡沒有產生，但收藏仍可按（B-2）；沒有 data，由 background 收藏後再補
+    mascots.blocked = (info) => {
+      lastAnalysis = { range: analyzingRange, data: null };
+      blocked(info);
     };
     mascots.setSaveHandler(() => saveAndNotify(lastAnalysis?.range, showToast));
   }

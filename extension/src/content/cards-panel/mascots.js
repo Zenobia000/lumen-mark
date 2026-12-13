@@ -120,6 +120,18 @@ window.SmartHighlightMascots = function(shadowRoot){
 
   var collectionError = "";
 
+  // 403 blocked 狀態：表情維持 idle，並用一個 role=status 播報一次提示
+  var blockedMode = false;
+  var statusRegion = document.createElement('div');
+  statusRegion.setAttribute('role','status');
+  statusRegion.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+  page.appendChild(statusRegion);
+
+  function setBlockedMode(on){
+    blockedMode=on;
+    if(!on)statusRegion.textContent='';
+  }
+
   function setSaveHandler(handler) {
     saveHandler = handler;
     syncSaveButtons();
@@ -253,6 +265,7 @@ window.SmartHighlightMascots = function(shadowRoot){
   }
 
   function face(d,n){
+    if(blockedMode)n='idle';   // blocked 時表情一律維持 idle（不播放失敗或開心的表情）
     d.querySelector('.face').innerHTML=F[n]();
     d.dataset.expression=n;
   }
@@ -977,6 +990,7 @@ window.SmartHighlightMascots = function(shadowRoot){
   // ==========================================
 
   function show(rect){
+    setBlockedMode(false);
     resetCollection();
 
     showCardMessage(
@@ -992,6 +1006,8 @@ window.SmartHighlightMascots = function(shadowRoot){
 
     if(!data||!data.cards)return;
 
+    setBlockedMode(false);
+
     updateCards(data);
     analysisReady = true;
     syncSaveButtons();
@@ -999,12 +1015,47 @@ window.SmartHighlightMascots = function(shadowRoot){
   }
 
   function error(message){
+    setBlockedMode(false);
     resetCollection();
 
     showCardMessage(
       '分析失敗',
       String(message||'請稍後再試')
     );
+
+  }
+
+  /**
+   * 403 NOT_AUTHORIZED 的 blocked 狀態（不是「分析失敗」）：三張卡都換成提示，不放重試鈕。
+   * info: { title, message, link?: { href, text } }。收藏鈕維持可按（B-2），所以不呼叫 resetCollection()。
+   */
+  function blocked(info){
+
+    setBlockedMode(true);
+    showCardMessage(info.title,info.message);
+
+    js.forEach(function(d){face(d,'idle');});
+
+    // 三卡沒有產生，但收藏仍可按（B-2）
+    analysisReady = true;
+    syncSaveButtons();
+
+    statusRegion.textContent=info.title+'。'+info.message;   // 只播報一次
+
+    if(info.link){
+
+      js.forEach(function(d){
+
+        var a=d.querySelector('.card .row a');
+        a.href=info.link.href;
+        a.target='_blank';
+        a.rel='noopener';
+        a.textContent=info.link.text;
+        a.hidden=false;
+
+      });
+
+    }
 
   }
 
@@ -1020,6 +1071,7 @@ window.SmartHighlightMascots = function(shadowRoot){
     show: show,
     update: update,
     error: error,
+    blocked: blocked,
     hide: hide,
     setSaveHandler: setSaveHandler
   };

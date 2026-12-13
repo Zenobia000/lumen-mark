@@ -49,6 +49,24 @@
   <dialog id="api-dialog" class="api-dialog">
     <form id="api-form">
       <h2>API 設定</h2>
+      <fieldset class="consent" aria-describedby="consent-desc">
+        <legend id="consent-legend"></legend>
+        <p id="consent-desc" class="summary"></p>
+        <div class="consent__item">
+          <input id="consent-inference" type="checkbox" role="switch" aria-describedby="consent-inference-desc">
+          <label for="consent-inference" id="consent-inference-label"></label>
+          <span id="consent-inference-state" class="consent__state"></span>
+          <p id="consent-inference-desc" class="summary"></p>
+        </div>
+        <div class="consent__item">
+          <input id="consent-embedding" type="checkbox" role="switch" aria-describedby="consent-embedding-desc">
+          <label for="consent-embedding" id="consent-embedding-label"></label>
+          <span id="consent-embedding-state" class="consent__state"></span>
+          <p id="consent-embedding-desc" class="summary"></p>
+        </div>
+        <p id="consent-status" role="status"></p>
+        <p id="consent-alert" role="alert"></p>
+      </fieldset>
       <label for="api-url">三卡分析 API 在哪台電腦？</label>
       <input id="api-url" type="text" placeholder="http://127.0.0.1:5001" autocomplete="off" spellcheck="false">
       <p class="summary">API 開在別台電腦時填那台的 IP，例如 192.168.21.177。清空會改回這台電腦。</p>
@@ -62,6 +80,8 @@
 
   <script src="../shared/domain/contract.js"></script>
   <script src="../shared/api/api-config.js"></script>
+  <script src="../shared/i18n/zh-Hant.js"></script>
+  <script src="../shared/api/consent.js"></script>
   <script src="../shared/storage/indexeddb/storage.js"></script>
   <script src="demo_data.js"></script>
   <script src="dom.js"></script>
