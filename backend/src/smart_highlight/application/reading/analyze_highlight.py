@@ -87,7 +87,7 @@ def generate_openai_cards(payload: AnalyzeRequest) -> CardCollection:
     try:
         content = provider.chat(
             settings["chat_model"], _card_messages(payload), CardCollection.model_json_schema(),
-            {"temperature": 0}, timeout=120,
+            {}, timeout=120,   # 不送 temperature：gpt-6-luna 等模型只接受預設值，送 0 會 HTTP 400
         )
         return CardCollection.model_validate_json(content)
     except (KeyError, IndexError, TypeError, ValueError):
