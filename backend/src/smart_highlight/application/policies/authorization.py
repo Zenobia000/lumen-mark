@@ -40,9 +40,19 @@ class NotAuthorizedError(ServiceError):
 
 
 def is_loopback_endpoint(url: str) -> bool:
-    """localhost、127.0.0.0/8、::1 才算本機；解析不了的一律不算（fail-closed）。"""
+    """localhost、127.0.0.0/8、::1 才算本機；解析不了的一律不算（fail-closed）。
+
+    不同解析器對 `\\`、`@`、空白的看法不一致（例如 `http://evil.example\\@127.0.0.1`：urlparse 說主機是
+    127.0.0.1，實際連線卻會查 evil.example\\@127.0.0.1）。所以含反斜線、空白、控制字元，
+    或 netloc 帶 `@`（userinfo）的位址一律不算本機。
+    """
+    if any(ch == "\\" or ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in url):
+        return False
     try:
-        host = (urlparse(url).hostname or "").rstrip(".").lower()
+        parsed = urlparse(url)
+        if "@" in parsed.netloc:
+            return False
+        host = (parsed.hostname or "").rstrip(".").lower()
     except ValueError:
         return False
     if host == "localhost":
