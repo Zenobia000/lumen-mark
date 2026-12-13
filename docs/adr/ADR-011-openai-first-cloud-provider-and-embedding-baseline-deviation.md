@@ -48,9 +48,9 @@
 | 變數 | 值 | 管什麼 |
 | --- | --- | --- |
 | `SMART_HIGHLIGHT_CARD_MODE` | `mock`（預設）／`ollama`／`openai` | 三卡生成 |
-| `SMART_HIGHLIGHT_QA_PROVIDER` | `ollama`／`openai` | 問答生成**與**嵌入（同一 provider；分開選擇延到 W3） |
+| `SMART_HIGHLIGHT_QA_PROVIDER` | `ollama`（**未設定時的預設**）／`openai` | 問答生成**與**嵌入（同一 provider；分開選擇延到 W3，PM 2026-12-13 核准） |
 
-- 預設值不得是雲端：新環境未設定時不會產生付費呼叫。
+- 預設值不得是雲端：新環境未設定時不會產生付費呼叫。`CARD_MODE` 未設定為 `mock`；`QA_PROVIDER` 未設定為 `ollama`（本機、不算外送），**不報 `CONFIG_ERROR`**（PM 2026-12-13 定案；工程開發 d1d8ecb 已實作並有測試）。
 - 授權沿用 [06 §1.2](../06_api_design_specification.md)：白名單 `mock`、`ollama` 以外的 provider 名稱**一律視為雲端（fail-closed）**，需後端總開關＋當次 `consent`。
 
 ### 3.2 嵌入基線（偏離）
