@@ -4,6 +4,8 @@
 >
 > **文件狀態:** 草稿 | **相關功能代號:** B1、C1、S2、S3、S4、DS2 | **時程:** W2 建立、W3 複評
 >
+> **偏離註記（2026-12-13）:** 因缺 Google 金鑰，嵌入基線暫改 OpenAI，見 [ADR-011](ADR-011-openai-first-cloud-provider-and-embedding-baseline-deviation.md)（提議中）。本 ADR 決策內容未改。
+>
 > **狀態說明:** W2 以 Google 建立基線已定案（PRD 第 1、8 節）；W3 是否換版仍屬 PRD 第 10 節「雲端嵌入及換版」的複評項，結果待補。
 
 ---

@@ -235,8 +235,8 @@ DS2 索引鍵（TO-BE，衝突 #3）：`chunk(account_id, snapshot_id, chunk_id,
 | 變數 | 預設 | 用途 | 狀態 |
 | --- | --- | --- | --- |
 | `SMART_HIGHLIGHT_FLASK_HOST` | `127.0.0.1` | 監聽位址；展示期不得改成 `0.0.0.0` | AS-IS |
-| `SMART_HIGHLIGHT_CARD_PROVIDER` | `mock` | 三卡 provider | TO-BE（取代 `SMART_HIGHLIGHT_CARD_MODE`） |
-| `SMART_HIGHLIGHT_CHAT_PROVIDER`／`EMBED_PROVIDER` | `mock` | 問答生成／嵌入 provider | TO-BE |
+| `SMART_HIGHLIGHT_CARD_MODE` | `mock` | 三卡 provider：`mock`／`ollama`／`openai` | AS-IS（R3 加 `openai`；[ADR-011](adr/ADR-011-openai-first-cloud-provider-and-embedding-baseline-deviation.md)，原 TO-BE 名 `CARD_PROVIDER` 撤回） |
+| `SMART_HIGHLIGHT_QA_PROVIDER` | 非雲端 | 問答生成＋嵌入 provider：`ollama`／`openai`（分開選擇延到 W3） | TO-BE（R3；ADR-011，原 `CHAT_PROVIDER`／`EMBED_PROVIDER` 撤回） |
 | `OLLAMA_*` | — | 僅開發 provider 使用 | AS-IS（降級） |
 | `RAG_CHUNK_MAX_CHARS`／`RAG_CHUNK_MIN_CHARS` | 200／50 | 切片參數 | AS-IS |
 | `RAG_EMBED_CACHE` | `backend/instance/embeddings.sqlite` | DS2 位置（POC 為 `.cache/`） | TO-BE（路徑依 08） |
@@ -258,3 +258,4 @@ DS2 索引鍵（TO-BE，衝突 #3）：`chunk(account_id, snapshot_id, chunk_id,
 | v0.1 | 2026-12-13 | 初版：以 POC api.md、snapshot-contract.md 為底，標 AS-IS／TO-BE／過渡 |
 | v0.2 | 2026-12-13 | 接上 ADR-009／010；/analyze 形狀、/ask selection、localhost 改為 PM 定案 |
 | v0.3 | 2026-12-13 | §1.2 雲端外送同意：`SMART_HIGHLIGHT_CLOUD_ENABLED`＋`consent{cloud_inference,cloud_embedding}`、`NOT_AUTHORIZED` 的 `reason`／`purpose`（R2-ARCH） |
+| v0.4 | 2026-12-13 | §7 provider 變數改為 `SMART_HIGHLIGHT_CARD_MODE`／`SMART_HIGHLIGHT_QA_PROVIDER`（ADR-011） |

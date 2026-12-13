@@ -73,7 +73,7 @@
 | :---: | :--- | :--- | :--- | :---: | :--- |
 | X1 | **原文章網頁**（讀者正在讀的任意網站） | 資料源：反白文字、段落、圖片與圖說 | 瀏覽器 DOM（content script 注入） | M1 | PRD 6.1、DFD「原文章頁面」 |
 | X2 | **OpenAI API** | W2 生成基線（基線模型與介面**待確認**）；W3 比較候選 GPT-6 Luna（`gpt-6-luna`，OpenAI Responses API） | HTTPS | M1（W2） | PRD 第 8 節、PDF〈系統技術選型〉 |
-| X3 | **Google 雲端嵌入 API** | W2 檢索基線：把核可切段轉成向量 | HTTPS | M1（W2） | PRD 第 8 節 |
+| X3 | **Google 雲端嵌入 API** | W2 檢索基線：把核可切段轉成向量（⚠️ 暫由 OpenAI 嵌入代替，見 [ADR-011](adr/ADR-011-openai-first-cloud-provider-and-embedding-baseline-deviation.md)） | HTTPS | M1（W2） | PRD 第 8 節 |
 | X4 | **Anthropic API**（Anthropic Messages API） | W3 比較候選 Claude Haiku 5.5（`claude-haiku-5-5`）；真實跨供應商切換候選 | HTTPS | W3 | PDF〈系統技術選型〉 |
 | X5 | **Gemini API** | W3 比較候選 Gemini 3.5 Flash-Lite（`gemini-3.5-flash-lite`）；真實跨供應商切換候選 | HTTPS | W3 | PDF〈系統技術選型〉 |
 | X6 | **Supabase Auth**（雲端帳號服務，**候選**） | M2 登入與會話驗證 | HTTPS | M2（候選，待 Q-004） | PRD 第 8 節、ADR-007 |
@@ -518,7 +518,7 @@ graph LR
 | 背景程式 | MV3 service worker | **TO-BE 假設**（來源未提） | content script 直接呼叫 Flask | — |
 | 後端框架 | Flask + Pydantic + 規則式路由，展示期 localhost | 沿用原型；權限檢查與模型轉接集中後端，金鑰只在後端 | 上線改雲端轉接（待決 Q-005） | [ADR-001](adr/ADR-001-demo-local-flask-with-cloud-model-apis.md)、[ADR-004](adr/ADR-004-rule-based-model-routing-and-provider-fallback.md) |
 | 生成模型 | W2 基線：OpenAI（基線模型版本**待確認**）；W3 同題比較：Claude Haiku 5.5（`claude-haiku-5-5`，Anthropic Messages API）、GPT-6 Luna（`gpt-6-luna`，OpenAI Responses API）、Gemini 3.5 Flash-Lite（`gemini-3.5-flash-lite`，Gemini API） | 雲端 API；三卡走低成本、圖像只分到支援視覺的候選；主備分工依 W3 比較 | 本機 LLM（Ollama + Qwen3，只做過可行性驗證，**本期不做**；僅作開發用 provider） | [ADR-004](adr/ADR-004-rule-based-model-routing-and-provider-fallback.md)、[ADR-010](adr/ADR-010-local-models-as-dev-only-provider.md) |
-| 嵌入模型 | Google 雲端嵌入（W2 基線；具體模型名稱**待確認**） | 建立檢索基線；W3 依命中率、費用、資料條件複評 | 其他核可嵌入候選（W3 比較，Q-003）；本機 bge-m3 僅開發用 | [ADR-005](adr/ADR-005-google-cloud-embedding-baseline-with-versioned-index.md)、[ADR-010](adr/ADR-010-local-models-as-dev-only-provider.md) |
+| 嵌入模型 | Google 雲端嵌入（W2 基線；具體模型名稱**待確認**）。⚠️ **偏離（提議中）**：缺 Google 金鑰，暫用 OpenAI 嵌入，見 ADR-011 | 建立檢索基線；W3 依命中率、費用、資料條件複評 | 其他核可嵌入候選（W3 比較，Q-003）；本機 bge-m3 僅開發用 | [ADR-005](adr/ADR-005-google-cloud-embedding-baseline-with-versioned-index.md)、[ADR-010](adr/ADR-010-local-models-as-dev-only-provider.md)、[ADR-011](adr/ADR-011-openai-first-cloud-provider-and-embedding-baseline-deviation.md) |
 | 瀏覽器資料庫 | IndexedDB（DS1：收藏、快照、卡片、成稿） | 私人收藏與成稿留在瀏覽器 | 雲端儲存私人收藏（與資料最小化衝突） | [ADR-002](adr/ADR-002-private-data-in-browser-derived-index-in-local-sqlite.md) |
 | 本機設定 | chrome.storage.local（DS1：明示閱讀偏好，依帳號） | 偏好跟隨擴充功能、重開後仍在（F4） | — | [ADR-002](adr/ADR-002-private-data-in-browser-derived-index-in-local-sqlite.md) |
 | 本機索引資料庫 | SQLite（DS2：向量、段落定位、私人圖譜關係） | 私人衍生索引留本機；依帳號／來源／模型版本隔離 | 雲端向量資料庫、專用圖資料庫 | [ADR-002](adr/ADR-002-private-data-in-browser-derived-index-in-local-sqlite.md)、[ADR-005](adr/ADR-005-google-cloud-embedding-baseline-with-versioned-index.md)、[ADR-008](adr/ADR-008-private-graphrag-in-local-sqlite.md) |
@@ -1045,7 +1045,7 @@ flowchart TB
 | 項目 | 月成本 | 備註 |
 | :--- | :---: | :--- |
 | 生成 API（OpenAI 基線；W3 比較 Anthropic、Gemini） | 待確認 | 單次成功成本＝整組 API 總費用（含失敗與重試）÷ 成功請求數 |
-| 嵌入 API（Google） | 待確認 | 分開記錄嵌入費用 |
+| 嵌入 API（Google；暫為 OpenAI，見 ADR-011） | 待確認 | 分開記錄嵌入費用 |
 | Supabase Auth（M2 候選） | 待確認 | 候選未定 |
 | DS3／DS4 雲端儲存 | 待確認 | 條件式／M4 |
 | 展示機 | 待確認 | 既有硬體或另購，來源未提 |

@@ -273,6 +273,7 @@ M1 → M2 → M3 為專題交付順序。展示前交付通過的端到端流程
 | D-008 | GraphRAG 私人關係索引存本機 SQLite（每條關係保留來源版本與佐證段落），前端以 Cytoscape.js 呈現；來源改版或刪除後只保留有效證據的連線 | 已接受 | 待團隊指派 | [ADR-008](adr/ADR-008-private-graphrag-in-local-sqlite.md) |
 | D-009 | 錨點位置以段內 UTF-16 code unit 表示；`source_id`、`snapshot_id`、`highlight_id`、`chunk_id` 由內容推導；DS2 鍵帶帳號、切段規則版本與嵌入版本（細化 D-003） | 已接受 | PM（2026-12-13） | [ADR-009](adr/ADR-009-utf16-paragraph-offsets-and-content-derived-ids.md) |
 | D-010 | 地端模型（Ollama）只作開發與測試 provider，預設 mock；展示與驗收不用；嵌入版本鍵帶 provider 前綴（細化 D-001、D-004、D-005） | 已接受 | PM（2026-12-13） | [ADR-010](adr/ADR-010-local-models-as-dev-only-provider.md) |
+| D-011 | 第一個雲端供應商接 OpenAI（生成＋嵌入，同一 provider 介面）；嵌入基線暫由 Google 偏離為 OpenAI（缺 Google 金鑰），換回需全量重建索引；真實呼叫前需確認 Q-001 預算（偏離 D-005，待使用者確認） | 提議中 | PM（2026-12-13） | [ADR-011](adr/ADR-011-openai-first-cloud-provider-and-embedding-baseline-deviation.md) |
 
 ---
 
