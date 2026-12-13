@@ -3,6 +3,7 @@
 import json
 import os
 
+from smart_highlight.application.policies.authorization import authorize_analyze
 from smart_highlight.core.errors import ServiceError
 from smart_highlight.infrastructure.providers.mock_provider import generate_mock_cards
 from smart_highlight.infrastructure.providers.ollama_provider import OllamaProvider, get_base_url, get_options
@@ -22,14 +23,20 @@ def get_card_mode() -> str:
     return os.getenv("SMART_HIGHLIGHT_CARD_MODE", "mock").strip().lower()
 
 
+# 模式名稱＝provider 名稱；之後的雲端 provider 在這裡加一項，授權檢查已在呼叫前。
+_GENERATORS = {
+    "mock": lambda payload: generate_mock_cards(payload),
+    "ollama": lambda payload: generate_ollama_cards(payload),
+}
+
+
 def generate_cards(payload: AnalyzeRequest) -> AnalyzeResponse:
     mode = get_card_mode()
-    if mode == "mock":
-        cards = generate_mock_cards(payload)
-    elif mode == "ollama":
-        cards = generate_ollama_cards(payload)
-    else:
+    authorize_analyze(mode, payload.consent)  # 外呼之前先授權（S3）
+    generator = _GENERATORS.get(mode)
+    if generator is None:
         raise ServiceError(500, "INVALID_CARD_MODE", "三卡模式必須為 mock 或 ollama。")
+    cards = generator(payload)
 
     return AnalyzeResponse(selected_text=payload.selected_text, cards=cards)
 

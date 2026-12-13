@@ -23,6 +23,7 @@ from smart_highlight.core.errors import ServiceError
 from smart_highlight.domain.retrieval_index.chunking import (
     chunk_id, chunk_paragraphs, chunk_spans_utf16, chunk_text, get_chunk_settings,
 )
+from smart_highlight.application.policies.authorization import authorize_ask
 from smart_highlight.infrastructure.persistence.sqlite.embedding_cache import EmbeddingStore
 from smart_highlight.infrastructure.providers.ollama_provider import OllamaProvider, get_base_url, get_options
 from smart_highlight.infrastructure.web.schemas import AskRequest, AskResponse, GeneratedAnswer, RetrievedChunk
@@ -179,8 +180,14 @@ def generate_answer(config: dict, question: str, retrieved: list[dict]) -> Gener
     return GeneratedAnswer(answer=result.answer.strip(), citations=citations, insufficient=result.insufficient)
 
 
+def get_provider_kind() -> str:
+    """問答（嵌入＋生成）目前只走本機 Ollama；雲端 provider 加入時由這裡回傳其名稱。"""
+    return "ollama"
+
+
 def answer_question(payload: AskRequest) -> AskResponse:
     config = get_config()
+    authorize_ask(get_provider_kind(), payload.snapshots, payload.consent)  # 嵌入與生成之前先授權（S3）
     chunks = collect_chunks(payload)
 
     started = time.perf_counter()

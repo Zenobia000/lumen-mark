@@ -6,6 +6,7 @@ from flask import Flask, jsonify, render_template
 from werkzeug.exceptions import InternalServerError
 
 from smart_highlight.application.reading.analyze_highlight import get_card_mode
+from smart_highlight.application.policies.authorization import NotAuthorizedError
 from smart_highlight.core.errors import ServiceError, api_error
 from smart_highlight.infrastructure.web.blueprints import analyze, ask
 
@@ -28,10 +29,15 @@ def create_app():
     def analyze_preview():
         return render_template("analyze_preview.html")
 
+    @app.errorhandler(NotAuthorizedError)
+    def not_authorized(exc):
+        """授權被拒：403 NOT_AUTHORIZED，附 reason（與 purpose）；外呼 0 次。"""
+        return api_error(exc.http_status, exc.code, str(exc), **exc.response_fields())
+
     @app.errorhandler(ServiceError)
     def service_error(exc):
         """三卡與問答的設定錯誤、Ollama 錯誤都由這裡轉成 API 錯誤格式。"""
-        return api_error(exc.http_status, exc.code, str(exc))
+        return api_error(exc.http_status, exc.code, str(exc), retryable=exc.retryable)
 
     @app.errorhandler(InternalServerError)
     def internal_error(_error):

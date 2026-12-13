@@ -237,12 +237,50 @@ class TestAskApi(unittest.TestCase):
         self.assertEqual(data["citations"], [])
         self.assertFalse(any(p["cited"] for p in data["retrieved"]))
 
-    def test_drops_citation_numbers_that_do_not_exist(self):
+    def test_rejects_answer_with_citation_numbers_that_do_not_exist(self):
+        # 衝突 #6／ADR-006：任何無效編號 → 整則 CITATION_INVALID、可重試，不回答案
         fake = FakeOllama({"answer": "賠款[2]，另見[9]。", "citations": [0, 7], "insufficient": False})
+        response = self.ask(fake, top_k=2)
+
+        self.assert_api_error(response, 502, "CITATION_INVALID")
+        data = response.get_json()
+        self.assertIs(data["retryable"], True)
+        self.assertNotIn("answer", data)
+
+    def test_adds_valid_citation_marked_in_answer_but_missing_from_list(self):
+        fake = FakeOllama({"answer": "賠款[2]，另見[1]。", "citations": [2], "insufficient": False})
         data = self.ask(fake, top_k=2).get_json()
 
-        self.assertEqual(data["citations"], [2])
-        self.assertEqual([p["cited"] for p in data["retrieved"]], [False, True])
+        self.assertEqual(data["citations"], [1, 2])
+        self.assertEqual([p["cited"] for p in data["retrieved"]], [True, True])
+
+    def test_follow_up_after_unselecting_a_source_never_returns_it(self):
+        # TG-03／示範腳本第 7 步：第一輪勾 A＋B，第二輪取消 A 再追問（/ask 無狀態，每輪由請求帶來源）
+        answer = {"answer": "賠款[1][2]。", "citations": [1, 2], "insufficient": False}
+        first = self.ask(FakeOllama(answer), top_k=4).get_json()
+        self.assertEqual({p["snapshot_id"] for p in first["retrieved"]}, {"src_a@oldid=1", "src_b@oldid=2"})
+
+        fake = FakeOllama(answer)
+        second = self.ask(fake, question="那另一篇怎麼說？", snapshots=[SNAPSHOT_B], top_k=4).get_json()
+
+        self.assertEqual(second["status"], "ok")
+        self.assertEqual({p["snapshot_id"] for p in second["retrieved"]}, {"src_b@oldid=2"})
+        cited = {p["snapshot_id"] for p in second["retrieved"] if p["n"] in second["citations"]}
+        self.assertEqual(cited, {"src_b@oldid=2"})
+        # A 的每一段原文與識別都不能外送：逐段、逐次呼叫檢查（只查標題會漏掉不含標題字樣的段落）
+        outbound = {
+            "embed": [json.dumps(body["input"], ensure_ascii=False) for body in fake.calls("/api/embed")],
+            "chat": [json.dumps(body["messages"], ensure_ascii=False) for body in fake.calls("/api/chat")],
+        }
+        self.assertTrue(outbound["embed"] and outbound["chat"])
+        forbidden = [p["text"] for p in SNAPSHOT_A["paragraphs"]] + [
+            SNAPSHOT_A["source_id"], SNAPSHOT_A["snapshot_id"], SNAPSHOT_A["title"], SNAPSHOT_A["url"],
+        ]
+        for task, bodies in outbound.items():
+            for i, body in enumerate(bodies):
+                for text in forbidden:
+                    with self.subTest(task=task, call=i, forbidden=text):
+                        self.assertNotIn(text, body)
 
     def test_passes_num_gpu_to_ollama_when_set(self):
         fake = FakeOllama()

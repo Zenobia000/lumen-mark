@@ -28,7 +28,7 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
 
 def main() -> None:
     server = ThreadingHTTPServer((HOST, PORT), partial(NoCacheHandler, directory=str(ROOT)))
-    print(f"Dashboard 示範資料：http://{HOST}:{PORT}/extension/dashboard/dashboard.html?demo=1", flush=True)
+    print(f"Dashboard 示範資料：http://{HOST}:{PORT}/extension/src/dashboard/index.html?demo=1", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
