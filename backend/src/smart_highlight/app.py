@@ -7,6 +7,7 @@ from werkzeug.exceptions import InternalServerError
 
 from smart_highlight.application.reading.analyze_highlight import get_card_mode
 from smart_highlight.application.policies.authorization import NotAuthorizedError
+from smart_highlight.core.env_file import load_env_file
 from smart_highlight.core.errors import ServiceError, api_error
 from smart_highlight.infrastructure.web.blueprints import analyze, ask
 
@@ -50,6 +51,8 @@ app = create_app()
 
 
 def main():
+    # 只在「啟動伺服器」時載入 repo 根的 .env；import／測試不會讀，避免測試意外拿到金鑰。
+    load_env_file()
     app.run(host=getenv("SMART_HIGHLIGHT_FLASK_HOST", "127.0.0.1"), port=5001, debug=False)
 
 

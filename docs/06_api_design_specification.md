@@ -66,6 +66,7 @@
 | `POST /index` | `cloud_embedding` |
 | `POST /ask` | `cloud_embedding`（查詢嵌入）**且** `cloud_inference`（生成） |
 
+- **provider 選擇（AS-IS）**：`/analyze` 依 `SMART_HIGHLIGHT_CARD_MODE`，`/ask` 依 `SMART_HIGHLIGHT_QA_PROVIDER`（`ollama`｜`openai`，空值＝`ollama`）。名稱是 `mock`／`ollama` 以外的任何值（含拼錯、未知供應商）一律當雲端，要同時通過後端總開關與當次同意才放行；沒有對應實作時才會落到各自的設定錯誤，不會因此略過授權。
 - **順序**：驗證請求 → 解析 provider → 同意檢查 → 外呼。檢查在任何推論、嵌入、檢索之前（根目錄 CLAUDE.md 約束 1）。
 - **拒絕**：`403`、`code=NOT_AUTHORIZED`、`retryable=false`，外呼 0 次（MVP-10、MVP-17）。
 
@@ -235,12 +236,17 @@ DS2 索引鍵（TO-BE，衝突 #3）：`chunk(account_id, snapshot_id, chunk_id,
 | 變數 | 預設 | 用途 | 狀態 |
 | --- | --- | --- | --- |
 | `SMART_HIGHLIGHT_FLASK_HOST` | `127.0.0.1` | 監聽位址；展示期不得改成 `0.0.0.0` | AS-IS |
+| `SMART_HIGHLIGHT_CARD_MODE` | `mock` | 三卡 provider（`mock`｜`ollama`｜雲端名稱，雲端要過 §1.2 授權） | AS-IS |
+| `SMART_HIGHLIGHT_QA_PROVIDER` | `ollama` | 問答（嵌入＋生成）provider；非 `mock`／`ollama` 一律視為雲端（§1.2） | AS-IS |
+| `SMART_HIGHLIGHT_CLOUD_ENABLED` | `off` | 雲端外送後端總開關（§1.2） | AS-IS |
 | `SMART_HIGHLIGHT_CARD_PROVIDER` | `mock` | 三卡 provider | TO-BE（取代 `SMART_HIGHLIGHT_CARD_MODE`） |
 | `SMART_HIGHLIGHT_CHAT_PROVIDER`／`EMBED_PROVIDER` | `mock` | 問答生成／嵌入 provider | TO-BE |
 | `OLLAMA_*` | — | 僅開發 provider 使用 | AS-IS（降級） |
 | `RAG_CHUNK_MAX_CHARS`／`RAG_CHUNK_MIN_CHARS` | 200／50 | 切片參數 | AS-IS |
 | `RAG_EMBED_CACHE` | `backend/instance/embeddings.sqlite` | DS2 位置（POC 為 `.cache/`） | TO-BE（路徑依 08） |
 | 雲端金鑰 | 空 | 只放本機 `.env`，不提交 | TO-BE |
+
+**`.env` 載入（AS-IS）**：後端以 `python -m smart_highlight.app`（`scripts/dev-backend.*`）啟動時，讀 repo 根目錄的 `.env`（`core/env_file.py`，標準庫、不用 python-dotenv）。規則：空行與單獨一行的 `#` 註解略過；`KEY=VALUE`（可有 `export ` 前綴、值可用成對引號）；**已存在的環境變數不覆蓋**（shell 設定優先）；不印、不記錄任何值；檔案不存在就略過。只有「啟動伺服器」才讀，`create_app()`／import／測試都不讀，避免測試取得金鑰。
 
 ---
 
@@ -258,3 +264,4 @@ DS2 索引鍵（TO-BE，衝突 #3）：`chunk(account_id, snapshot_id, chunk_id,
 | v0.1 | 2026-12-13 | 初版：以 POC api.md、snapshot-contract.md 為底，標 AS-IS／TO-BE／過渡 |
 | v0.2 | 2026-12-13 | 接上 ADR-009／010；/analyze 形狀、/ask selection、localhost 改為 PM 定案 |
 | v0.3 | 2026-12-13 | §1.2 雲端外送同意：`SMART_HIGHLIGHT_CLOUD_ENABLED`＋`consent{cloud_inference,cloud_embedding}`、`NOT_AUTHORIZED` 的 `reason`／`purpose`（R2-ARCH） |
+| v0.4 | 2026-12-13 | §1.2 補 provider 選擇（`SMART_HIGHLIGHT_QA_PROVIDER`，未知值視為雲端）；§7 補 `.env` 載入與三個變數（R3-BE） |
