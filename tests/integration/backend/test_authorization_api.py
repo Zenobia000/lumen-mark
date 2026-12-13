@@ -151,5 +151,68 @@ class TestAskAuthorization(AuthorizationTestCase):
         self.cloud.assert_not_called()
 
 
+REMOTE_OLLAMA = "http://gpu-box.lan:11434"
+
+
+class TestRemoteOllamaIsEgress(AuthorizationTestCase):
+    """O-1：OLLAMA_BASE_URL 指到非本機主機時，ollama 要和雲端一樣先過同意。"""
+
+    def setUp(self):
+        super().setUp()
+        env = patch.dict("os.environ", {
+            "SMART_HIGHLIGHT_CARD_MODE": "ollama", "OLLAMA_MODEL": "m", "SMART_HIGHLIGHT_QA_PROVIDER": "ollama",
+            "OLLAMA_BASE_URL": REMOTE_OLLAMA, "RAG_EMBED_CACHE": "off",
+        })
+        env.start()
+        self.addCleanup(env.stop)
+        self.ollama = MagicMock(side_effect=TestAskAuthorization.fake_cloud)
+        network = patch(CLOUD_URLOPEN, self.ollama)
+        network.start()
+        self.addCleanup(network.stop)
+
+    def post(self, path, env, **body):
+        payload = {"selected_text": "八國聯軍"} if path == "/analyze" else {"question": "誰？", "snapshots": [SNAPSHOT]}
+        with patch.dict("os.environ", env):
+            return self.client.post(path, json={**payload, **body})
+
+    def test_remote_base_url_without_consent_makes_zero_calls(self):
+        for path in ("/analyze", "/ask"):
+            with self.subTest(path=path, switch="off"):
+                response = self.post(path, BACKEND_OFF, consent={"cloud_inference": True, "cloud_embedding": True})
+                self.assert_not_authorized(response, "BACKEND_CLOUD_DISABLED")
+            with self.subTest(path=path, switch="on, no consent"):
+                response = self.post(path, BACKEND_ON)
+                self.assertEqual(response.status_code, 403)
+                self.assertEqual(response.get_json()["reason"], "CONSENT_REQUIRED")
+        self.ollama.assert_not_called()
+
+    def test_remote_base_url_with_switch_and_consent_is_allowed(self):
+        response = self.post("/ask", BACKEND_ON, consent={"cloud_inference": True, "cloud_embedding": True})
+        self.assertEqual(response.status_code, 200)
+        self.assertGreaterEqual(self.ollama.call_count, 2)
+
+    def test_loopback_base_url_stays_local_and_needs_no_consent(self):
+        for base_url in ("http://localhost:11434", "http://127.0.0.1:11434/api/", "http://[::1]:11434"):
+            with self.subTest(base_url=base_url):
+                response = self.post("/ask", {**BACKEND_OFF, "OLLAMA_BASE_URL": base_url})
+                self.assertEqual(response.status_code, 200)
+
+
+class TestConsentIsStrictBool(AuthorizationTestCase):
+    """O-4：consent 只收真的布林值；"yes"、"on"、1 不能被轉成 true。"""
+
+    def test_non_boolean_consent_values_are_rejected_with_400(self):
+        for value in ("yes", "on", "true", 1, 0, "1", None):
+            for field in ("cloud_inference", "cloud_embedding"):
+                for path, body in (
+                    ("/analyze", {"selected_text": "八國聯軍"}),
+                    ("/ask", {"question": "誰？", "snapshots": [SNAPSHOT]}),
+                ):
+                    with self.subTest(value=value, field=field, path=path):
+                        response = self.client.post(path, json={**body, "consent": {field: value}})
+                        self.assertEqual(response.status_code, 400)
+                        self.assertEqual(response.get_json()["code"], "INVALID_REQUEST")
+
+
 if __name__ == "__main__":
     unittest.main()

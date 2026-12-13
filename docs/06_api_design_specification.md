@@ -67,6 +67,8 @@
 | `POST /ask` | `cloud_embedding`（查詢嵌入）**且** `cloud_inference`（生成） |
 
 - **provider 選擇（AS-IS）**：`/analyze` 依 `SMART_HIGHLIGHT_CARD_MODE`，`/ask` 依 `SMART_HIGHLIGHT_QA_PROVIDER`（`ollama`｜`openai`，空值＝`ollama`）。名稱是 `mock`／`ollama` 以外的任何值（含拼錯、未知供應商）一律當雲端，要同時通過後端總開關與當次同意才放行；沒有對應實作時才會落到各自的設定錯誤，不會因此略過授權。
+- **ollama 指到遠端＝雲端**：`OLLAMA_BASE_URL` 的主機不是 loopback（`localhost`、`127.0.0.0/8`、`::1`；解析不了也算）時，`ollama` 視同雲端，走同樣的總開關與同意檢查（`/analyze`、`/ask` 皆是）。
+- **`consent` 只收布林**：`"yes"`、`"on"`、`1` 等非布林值回 `400 INVALID_REQUEST`，不會被轉成 true。
 - **順序**：驗證請求 → 解析 provider → 同意檢查 → 外呼。檢查在任何推論、嵌入、檢索之前（根目錄 CLAUDE.md 約束 1）。
 - **拒絕**：`403`、`code=NOT_AUTHORIZED`、`retryable=false`，外呼 0 次（MVP-10、MVP-17）。
 
@@ -265,3 +267,4 @@ DS2 索引鍵（TO-BE，衝突 #3）：`chunk(account_id, snapshot_id, chunk_id,
 | v0.2 | 2026-12-13 | 接上 ADR-009／010；/analyze 形狀、/ask selection、localhost 改為 PM 定案 |
 | v0.3 | 2026-12-13 | §1.2 雲端外送同意：`SMART_HIGHLIGHT_CLOUD_ENABLED`＋`consent{cloud_inference,cloud_embedding}`、`NOT_AUTHORIZED` 的 `reason`／`purpose`（R2-ARCH） |
 | v0.4 | 2026-12-13 | §1.2 補 provider 選擇（`SMART_HIGHLIGHT_QA_PROVIDER`，未知值視為雲端）；§7 補 `.env` 載入與三個變數（R3-BE） |
+| v0.5 | 2026-12-13 | §1.2：遠端 ollama 視同雲端（O-1）、consent 只收布林（O-4）（R3-BE） |

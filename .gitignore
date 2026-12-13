@@ -36,3 +36,7 @@ eval/reports/
 extension/dist/
 # 本機快取（嵌入快取等）
 .cache/
+
+# 本機環境檔：.env.local 等一律不提交，只有範本 .env.example 提交
+.env.*
+!.env.example

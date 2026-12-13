@@ -188,7 +188,8 @@ def get_provider_kind() -> str:
 
 def answer_question(payload: AskRequest) -> AskResponse:
     config = get_config()
-    authorize_ask(get_provider_kind(), payload.snapshots, payload.consent)  # 嵌入與生成之前先授權（S3）
+    provider = get_provider_kind()
+    authorize_ask(provider, payload.snapshots, payload.consent, config["base_url"] if provider == "ollama" else None)  # 嵌入與生成之前先授權（S3）
     chunks = collect_chunks(payload)
 
     started = time.perf_counter()

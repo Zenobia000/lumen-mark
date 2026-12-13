@@ -32,7 +32,8 @@ _GENERATORS = {
 
 def generate_cards(payload: AnalyzeRequest) -> AnalyzeResponse:
     mode = get_card_mode()
-    authorize_analyze(mode, payload.consent)  # 外呼之前先授權（S3）
+    # 外呼之前先授權（S3）；ollama 指到遠端主機時視同雲端（O-1）
+    authorize_analyze(mode, payload.consent, get_base_url() if mode == "ollama" else None)
     generator = _GENERATORS.get(mode)
     if generator is None:
         raise ServiceError(500, "INVALID_CARD_MODE", "三卡模式必須為 mock 或 ollama。")
