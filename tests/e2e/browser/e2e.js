@@ -295,7 +295,8 @@
     };
   };
   const panelTexts = () => [...shadow().querySelectorAll(".panel h2")].map((h) => h.textContent);
-  const cardLinks = () => [...shadow().querySelectorAll(".card .row a")].filter((a) => !a.hidden);
+  const settingsButtons = () => [...shadow().querySelectorAll(".card .row .blocked-action")];
+  const pageLinks = () => [...shadow().querySelectorAll("a")].filter((a) => !a.hidden && a.getAttribute("href"));
   const liveRegions = () => [...shadow().querySelectorAll('[role="status"]')].filter((el) => !el.dataset.role);
   const clickableSave = () => [...shadow().querySelectorAll(".sv")].every((b) => !b.disabled);
 
@@ -313,7 +314,7 @@
     findTrigger().click();
     const shown = await waitFor(() => panelTexts().includes(scenario.title) && panelTexts().length === 3);
     const body = shadow().querySelector(".panel p").textContent;
-    const links = cardLinks();
+    const buttons = settingsButtons();
     const live = liveRegions().map((el) => el.textContent).filter(Boolean);
     const faces = [...shadow().querySelectorAll("[data-expression]")].map((el) => el.dataset.expression);
 
@@ -323,12 +324,22 @@
     check(`403 ${scenario.name}：請求有帶 consent（預設全 false）`,
       JSON.stringify(requests[0]?.consent) === JSON.stringify({ cloud_inference: false, cloud_embedding: false }),
       JSON.stringify(requests[0]?.consent));
-    check(`403 ${scenario.name}：連結${scenario.link ? "指向對應開關、新分頁開啟" : "不出現"}`,
+    check(`403 ${scenario.name}：${scenario.link ? "「前往設定開啟」是按鈕（不是 chrome-extension:// 連結）" : "沒有設定按鈕"}`,
       scenario.link
-        ? links.length === 3 && links.every((a) => a.getAttribute("href").endsWith(scenario.link) && a.target === "_blank"
-            && a.textContent === "前往設定開啟（在新分頁開啟）")
-        : links.length === 0,
-      links[0]?.getAttribute("href") || "無連結");
+        ? buttons.length === 3 && buttons.every((b) => b.tagName === "BUTTON" && b.textContent === "前往設定開啟（在新分頁開啟）")
+        : buttons.length === 0,
+      `${buttons.length} 個按鈕`);
+    check(`403 ${scenario.name}：面板裡沒有指向 chrome-extension:// 的 <a href>（網頁會被 Chrome 擋）`,
+      pageLinks().every((a) => !/^chrome-extension:|extension\//.test(a.getAttribute("href"))),
+      pageLinks().map((a) => a.getAttribute("href")).join(",") || "無 <a href>");
+    if (scenario.link) {
+      const tabsBefore = window.__chromeStub.openedTabs.length;
+      buttons[0].click();
+      const opened = await waitFor(() => window.__chromeStub.openedTabs.length > tabsBefore);
+      const url = window.__chromeStub.openedTabs[tabsBefore] || "";
+      check(`403 ${scenario.name}：按下按鈕 → background 開 dashboard 分頁並帶對應開關的 hash`,
+        Boolean(opened) && url.includes("src/dashboard/index.html") && url.endsWith(scenario.link), url);
+    }
     check(`403 ${scenario.name}：沒有重試鈕`, ![...shadow().querySelectorAll("button")].some((b) => /重試|再試/.test(b.textContent)));
     check(`403 ${scenario.name}：收藏鈕可按`, clickableSave());
     check(`403 ${scenario.name}：role=status 只有一個且只播報這一則`, live.length === 1 && live[0].startsWith(scenario.title),
