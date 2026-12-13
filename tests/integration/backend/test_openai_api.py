@@ -93,6 +93,8 @@ class TestAskWithOpenAI(OpenAITestCase):
         _, _, chat = fake.requests[1]
         self.assertEqual(chat["model"], "chat-cloud")
         self.assertEqual(chat["response_format"]["json_schema"]["name"], "GeneratedAnswer")
+        # gpt-6-luna 等模型只接受預設 temperature，送 0 會 HTTP 400：OpenAI 請求一律不帶 temperature
+        self.assertNotIn("temperature", chat)
 
     def test_without_consent_openai_is_called_zero_times(self):
         for consent in ({}, {"cloud_embedding": True}, {"cloud_inference": True}):
@@ -184,6 +186,7 @@ class TestAnalyzeWithOpenAI(OpenAITestCase):
         self.assertEqual(headers["Authorization"], f"Bearer {KEY}")
         self.assertEqual(body["model"], "chat-cloud")
         self.assertEqual(body["response_format"]["json_schema"]["name"], "CardCollection")
+        self.assertNotIn("temperature", body)   # 同上：送 0 會被 gpt-6-luna 以 HTTP 400 拒絕
         self.local.assert_not_called()
 
     def test_without_consent_cards_call_openai_zero_times(self):

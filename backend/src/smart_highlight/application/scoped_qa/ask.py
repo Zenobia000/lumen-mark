@@ -78,7 +78,7 @@ def get_config() -> dict:
         "base_url": base_url,
         "embed_model": os.getenv("OLLAMA_EMBED_MODEL", "").strip() or DEFAULT_EMBED_MODEL,
         "chat_model": os.getenv("OLLAMA_RAG_MODEL", "").strip() or DEFAULT_CHAT_MODEL,
-        "options": get_options(),
+        "options": {"temperature": 0, **get_options()},   # temperature 只給 Ollama；OpenAI 的 options 是空的
         # 顯示卡放不下兩個模型時，可讓 embedding 留在 CPU（OLLAMA_EMBED_NUM_GPU=0），避免每次提問都換模型
         "embed_options": get_options("OLLAMA_EMBED_NUM_GPU", "OLLAMA_NUM_GPU"),
     }
@@ -196,7 +196,7 @@ def generate_answer(config: dict, question: str, retrieved: list[dict]) -> Gener
         {"role": "system", "content": RAG_SYSTEM_PROMPT},
         {"role": "user", "content": build_user_message(question, retrieved)},
     ]
-    options = {"temperature": 0, **config["options"]}
+    options = config["options"]
     try:
         content = config["provider"].chat(
             config["chat_model"], messages, GeneratedAnswer.model_json_schema(), options
