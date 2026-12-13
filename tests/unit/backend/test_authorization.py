@@ -6,7 +6,8 @@ from unittest.mock import patch
 
 from smart_highlight.application.policies.authorization import (
     BACKEND_CLOUD_DISABLED, CLOUD_EMBEDDING, CLOUD_INFERENCE, CONSENT_REQUIRED,
-    NotAuthorizedError, authorize_analyze, authorize_ask, is_cloud_provider, require_sources_in_selection,
+    NotAuthorizedError, authorize_analyze, authorize_ask, is_cloud_provider, is_loopback_endpoint,
+    require_sources_in_selection,
 )
 from smart_highlight.core.errors import ServiceError
 
@@ -73,6 +74,36 @@ class TestEgressPolicy(unittest.TestCase):
             require_sources_in_selection(snapshots("a", "b", "a"))
         self.assertEqual((ctx.exception.http_status, ctx.exception.code), (400, "INVALID_SNAPSHOTS"))
         require_sources_in_selection(snapshots("a", "b"))
+
+
+class TestLoopbackEndpoint(unittest.TestCase):
+    def test_loopback_hosts_are_local(self):
+        for url in ("http://localhost:11434", "http://LOCALHOST./api/", "http://127.0.0.1:11434/api/",
+                    "http://127.5.6.7:1", "http://[::1]:11434"):
+            with self.subTest(url=url):
+                self.assertTrue(is_loopback_endpoint(url))
+
+    def test_everything_else_is_remote_or_unparseable(self):
+        for url in ("http://ollama.example:11434", "http://192.168.1.20:11434", "http://10.0.0.5",
+                    "http://0.0.0.0:11434", "http://127.0.0.1.evil.com", "http://localhost.evil.com",
+                    "", "not a url", "http://[::1"):
+            with self.subTest(url=url):
+                self.assertFalse(is_loopback_endpoint(url))
+
+    def test_ollama_on_a_remote_host_counts_as_cloud(self):
+        self.assertFalse(is_cloud_provider("ollama", "http://127.0.0.1:11434"))
+        self.assertTrue(is_cloud_provider("ollama", "http://gpu-box.lan:11434"))
+        self.assertFalse(is_cloud_provider("mock", "http://gpu-box.lan:11434"))  # mock 不連線
+
+    def test_remote_ollama_needs_the_same_authorization(self):
+        remote = "http://gpu-box.lan:11434"
+        with patch.dict("os.environ", {"SMART_HIGHLIGHT_CLOUD_ENABLED": "off"}):
+            with self.assertRaises(NotAuthorizedError):
+                authorize_analyze("ollama", consent(inference=True), remote)
+        with patch.dict("os.environ", ON):
+            with self.assertRaises(NotAuthorizedError):
+                authorize_ask("ollama", snapshots("a"), consent(inference=True), remote)
+            authorize_ask("ollama", snapshots("a"), consent(inference=True, embedding=True), remote)
 
 
 if __name__ == "__main__":

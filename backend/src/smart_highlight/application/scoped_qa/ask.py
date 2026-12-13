@@ -181,13 +181,15 @@ def generate_answer(config: dict, question: str, retrieved: list[dict]) -> Gener
 
 
 def get_provider_kind() -> str:
-    """問答（嵌入＋生成）目前只走本機 Ollama；雲端 provider 加入時由這裡回傳其名稱。"""
-    return "ollama"
+    """問答（嵌入＋生成）的 provider：SMART_HIGHLIGHT_QA_PROVIDER（預設 ollama）。
+    授權政策把 mock／ollama 以外的名稱一律視為雲端（fail-closed）。"""
+    return os.getenv("SMART_HIGHLIGHT_QA_PROVIDER", "").strip().lower() or "ollama"
 
 
 def answer_question(payload: AskRequest) -> AskResponse:
     config = get_config()
-    authorize_ask(get_provider_kind(), payload.snapshots, payload.consent)  # 嵌入與生成之前先授權（S3）
+    provider = get_provider_kind()
+    authorize_ask(provider, payload.snapshots, payload.consent, config["base_url"] if provider == "ollama" else None)  # 嵌入與生成之前先授權（S3）
     chunks = collect_chunks(payload)
 
     started = time.perf_counter()

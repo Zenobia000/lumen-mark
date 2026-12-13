@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints
 
 
 class ContextData(BaseModel):
@@ -19,8 +19,8 @@ class ConsentData(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    cloud_inference: bool = False
-    cloud_embedding: bool = False
+    cloud_inference: StrictBool = False
+    cloud_embedding: StrictBool = False
 
 
 class AnalyzeRequest(BaseModel):
