@@ -1,6 +1,6 @@
 # 專案結構指南 - Smart Highlight
 
-> **版本:** v1.6 | **更新:** 2026-12-13 | **狀態:** 草稿（M1 骨架已建，MVP-STRUCT） | **負責人:** 待團隊指派
+> **版本:** v1.7 | **更新:** 2026-12-13 | **狀態:** 草稿（M1 骨架已建，MVP-STRUCT） | **負責人:** 待團隊指派
 >
 > **上游**：技術選型與元件切分見 [`05_architecture_and_design_document.md`](05_architecture_and_design_document.md)（§1.1 Container 清單、§1.1 Component「Flask API」、§1.2 限界上下文、§1.2.5 戰術設計、§1.3 分層）；決策見 [`adr/README.md`](adr/README.md)；驗收情境見 [`bdd/README.md`](bdd/README.md)。
 >
@@ -258,14 +258,22 @@ docs/
 │   └── Smart Highlight 功能架構圖.pdf      # 權威來源
 ├── 02_project_brief_and_prd.md
 ├── 05_architecture_and_design_document.md
-├── 08_project_structure_guide.md         # 本文件
-├── adr/                                  # 一決策一檔，索引 README.md
-└── bdd/
-    ├── README.md                         # 標籤約定、Feature↔US 對照、統計
-    └── features/*.feature                # 情境本體；tests/e2e/ 的步驟定義指向這裡
 ├── 06_api_design_specification.md        # API 契約說明（欄位以 backend/.../schemas/ 為準）
+├── 07_test_strategy_and_plan.md          # 測試策略、分層與入口 scripts/test.*
+├── 08_project_structure_guide.md         # 本文件
+├── 16_wbs_development_plan.md            # MVP 四週 WBS 與工作包
+├── adr/                                  # 一決策一檔，索引 README.md
+├── bdd/
+│   ├── README.md                         # 標籤約定、Feature↔US 對照、統計
+│   └── features/*.feature                # 情境本體；tests/e2e/ 的步驟定義指向這裡
 ├── integration/                          # 外部來源（POC 等）的盤點與對照
-└── lessons-learned/                      # 除錯經驗庫：<類別>-<序號>-<主題>.md，索引 README.md；每份附「給 AI 的處理步驟」
+├── lessons-learned/                      # 除錯經驗庫：<類別>-<序號>-<主題>.md，索引 README.md；每份附「給 AI 的處理步驟」
+├── sit/
+│   └── results/                          # SIT 實跑結果（一次一份，附 commit SHA）；案例本體在 tests/e2e/manual/
+├── srs/                                  # 模組 SRS（SRS-A～J、S），索引 README.md
+│   ├── mvp/                              # MVP 總覽：排程、示範腳本、驗收
+│   └── full/                             # 完整版 SRS
+└── ux/                                   # 畫面狀態與缺口稽核（UIUX）
 ```
 
 > 模板資料夾 `VibeCoding_Workflow_Templates/` 裡的編號沿用到 `docs/`（02、05、08…）；ADR 與 BDD 因為是一檔多份，改用資料夾。
@@ -346,3 +354,4 @@ extension/dist/
 | v1.4 | 2026-12-13 | 待確認表的 BDD 執行框架列不再舉 pytest-bdd 為例：框架待定，選 pytest 系要另開 ADR（不引入新依賴） |
 | v1.5 | 2026-12-13 | MVP-STRUCT：建出 M1 目錄（各附 README）：`persistence/sqlite/migrations/`、`tests/integration/extension/`、`tests/e2e/backend/`、`tests/fixtures/backend/`、`scripts/demo-machine/`、`.github/workflows/`。不建：`assets/icons/`、`shared/a11y/`、`domain/identity_consent/`（M2）、`instance/`（執行期建立）、`tests/integration/scripts/`、`tests/e2e/scripts/`、`tests/fixtures/extension/`；`settings.js` 留在 dashboard 根目錄。樹狀圖逐項標註已建／未建 |
 | v1.6 | 2026-12-13 | 文件結構補 `lessons-learned/`（R3 除錯經驗庫，檔名依情境分類 connectivity／config／extension／provider） |
+| v1.7 | 2026-12-13 | 文件結構樹對齊 main 3de7c83 的實際追蹤檔：補 `07`、`16`、`sit/`、`srs/`、`ux/`；檔案依編號、資料夾依字母排序，修正 `bdd/` 提前以 `└──` 收尾；本機截圖 `docs/測試畫面/` 未追蹤，不列 |
