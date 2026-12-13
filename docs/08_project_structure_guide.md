@@ -1,6 +1,6 @@
 # 專案結構指南 - Smart Highlight
 
-> **版本:** v1.0 | **更新:** 2026-12-12 | **狀態:** 草稿（設計提案，尚無應用程式碼） | **負責人:** 待團隊指派
+> **版本:** v1.1 | **更新:** 2026-12-13 | **狀態:** 草稿（設計提案，尚無應用程式碼） | **負責人:** 待團隊指派
 >
 > **上游**：技術選型與元件切分見 [`05_architecture_and_design_document.md`](05_architecture_and_design_document.md)（§1.1 Container 清單、§1.1 Component「Flask API」、§1.2 限界上下文、§1.2.5 戰術設計、§1.3 分層）；決策見 [`adr/README.md`](adr/README.md)；驗收情境見 [`bdd/README.md`](bdd/README.md)。
 >
@@ -38,6 +38,7 @@ lumen-mark/
 ├── docs/                         # 專案文件（見「文件結構」）
 ├── extension/                    # C1/C2/C3：Chrome MV3 擴充功能（JavaScript）          M1
 ├── backend/                      # C6：Flask API（Python，展示期 localhost）              M1
+├── tests/                        # 全專案測試（unit／integration／e2e／fixtures，各層再分 backend／extension／scripts） M1
 ├── eval/                         # S4：固定題組量測與供應商比較（W2 基線、W3 三家比較） M1
 ├── scripts/                      # 開發與展示機腳本（啟動、重置本機資料、W6 重裝複驗）   M1
 ├── .env.example                  # 後端設定範本（金鑰欄位留空；真正的 .env 不提交）      M1
@@ -64,6 +65,7 @@ extension/
 │   │   ├── index.js                  # 進入點：監聽選取、掛載面板
 │   │   ├── selection/                # A1 反白與語境擷取：選取文字、所在段落、最少來源資訊、原文位置
 │   │   ├── cards-panel/              # A2/D1 三卡面板：載入、重試、部分結果、已收藏狀態、鍵盤操作
+│   │   │                             #   M1 先整檔承接 POC 的 mascots.js／mascots.css，再拆；kind→角色映射放這裡
 │   │   ├── save/                     # B1 收藏觸發（快照交給背景程式寫入 DS1）
 │   │   └── image-pick/               # H1 選圖                                             M3
 │   ├── background/                   # C3 背景 service worker（TO-BE 假設，05 §1.1）       M1
@@ -76,6 +78,7 @@ extension/
 │   │   ├── main.js
 │   │   ├── snapshot-reader/          # B2/C2 快照回讀、跳回原句、複製出處                M1
 │   │   ├── scoped-qa/                # C1/C3 勾選來源、提問、追問、引文列表               M1
+│   │   ├── settings/                 # 後端位址等本機設定（承接 POC settings.js）         M1
 │   │   ├── library/                  # D2 收藏庫：瀏覽、關鍵字搜尋、標籤篩選、管理         M2
 │   │   ├── research-workspace/       # D3 收藏＋勾選＋問答＋引文預覽同一畫面               M2
 │   │   ├── tags/                     # F1/F2 建議標籤確認、手動修正                        M2
@@ -94,9 +97,7 @@ extension/
 │       ├── api/                      # 與 Flask 的請求／回應形狀（對應後端 Pydantic schema）
 │       ├── a11y/                     # 焦點管理、可讀名稱（S4、D1）
 │       └── i18n/                     # 繁中文案；錯誤提示文案待 UX 確定
-└── tests/
-    ├── unit/                         # 錨點還原、去重鍵、帳號分區等純邏輯
-    └── integration/                  # 瀏覽器整合測試，後端用測試替身（沿用原型做法）
+                                      # 測試不放這裡，見根目錄 tests/
 ```
 
 **邊界規則**
@@ -166,12 +167,8 @@ backend/
 │       │   ├── vector_repository.py  # 切段、向量（含嵌入版本）、段落定位
 │       │   └── relation_repository.py# 私人關係與證據                                     M3
 │       └── auth/                     # 帳號服務 adapter（Supabase Auth 候選，Q-004）       M2
-├── instance/                         # 本機 SQLite 檔與執行期資料 —— 不提交（.gitignore）
-└── tests/
-    ├── conftest.py                   # 共用 fixtures：暫存 SQLite、mock provider、固定時鐘
-    ├── unit/                         # 對應 domain/、application/ 的目錄
-    ├── integration/                  # Flask test client + 暫存 SQLite + mock provider
-    └── bdd/                          # docs/bdd/features/*.feature 的步驟定義（執行框架待確認）
+└── instance/                         # 本機 SQLite 檔與執行期資料 —— 不提交（.gitignore）
+                                      # 測試不放這裡，見根目錄 tests/
 ```
 
 **邊界規則**
@@ -179,6 +176,38 @@ backend/
 - 授權檢查放在 `application/policies/`，推論、嵌入、檢索的 use case **都先呼叫它**，不能在 blueprint 裡各寫一份（PRD S3、BLK 阻擋缺陷）。
 - 引文校驗只有一處：`application/scoped_qa/`；`reading/`、`knowledge_graph/` 要引用時呼叫同一個校驗器（ADR-006）。
 - 新供應商只加 `infrastructure/providers/` 一個檔，不改 `application/`。
+
+---
+
+## 測試結構（`tests/`）
+
+> 使用者要求（2026-12-13）：測試集中在根目錄，依層級分，再依 runtime 分。POC 測試的搬遷對照見 [POC 元件對照](integration/poc-component-map.md) §1.4。
+
+```plaintext
+tests/
+├── unit/                             # 純邏輯，無網路、無真實 provider
+│   ├── backend/                      # domain/、application/（切片、錨點、引文校驗、路由）    ← POC test_chunking、test_context
+│   ├── extension/                    # 錨點還原、去重鍵、ID 規則、帳號分區（*.test.js）      ← POC tests/extension/
+│   └── scripts/                      # scripts/tools/ 的工具                                 ← POC tests/tools/
+├── integration/                      # 跨元件，但外部服務用替身
+│   ├── backend/                      # Flask test client + 暫存 SQLite + mock provider        ← POC test_analyze_api、test_ask_api
+│   ├── extension/                    # background ↔ IndexedDB ↔ Dashboard（chrome 替身）
+│   └── scripts/
+├── e2e/                              # 使用者旅程；BDD 步驟定義也放這層（框架待確認）
+│   ├── backend/                      # docs/bdd/features/*.feature 的後端步驟
+│   ├── extension/                    # 瀏覽器串接頁                                          ← POC tests/browser/e2e.*
+│   └── scripts/                      # 展示機重裝重跑（W4）
+├── fixtures/                         # 共用測試資料
+│   ├── snapshots/                    # 固定快照（保留授權 README）                           ← POC tests/fixtures/snapshots/
+│   ├── backend/                      # conftest 共用設定、provider 錄製回應
+│   └── extension/                    # chrome_stub.js、background_mock.js、demo_data.js
+└── conftest.py                       # pytest 根設定：路徑、暫存 SQLite、固定時鐘
+```
+
+**規則**
+- 測試標註真實服務或測試替身（MVP 驗收要求）；`unit/` 一律替身。
+- 檔名帶穩定 ID 或對象：`test_citation_validator.py`、`anchor.test.js`；情境測試在 docstring／describe 寫 `C2`、`MVP-15`。
+- 大型 HTML fixture（例如維基頁面）下載後不提交，由 `scripts/tools/` 抓取。
 
 ---
 
@@ -204,6 +233,11 @@ eval/
 scripts/
 ├── dev-backend.(sh|ps1)              # 本機啟動 Flask
 ├── reset-local-data.(sh|ps1)         # 清空 backend/instance/ 的 SQLite（不碰瀏覽器 DS1）
+├── tools/                            # 開發與核對工具（承接 POC tools/）                    M1
+│   ├── check_export.py               # 核對 Dashboard 匯出的錨點（UTF-16 切片）
+│   ├── fetch_wiki.py                 # 產生固定測試快照
+│   ├── wiki_snapshot_fields.py       # 上者的欄位定義
+│   └── serve.py                      # 本機靜態伺服器，開 tests/e2e/extension/ 串接頁
 └── demo-machine/                     # W6 展示機重裝複驗步驟                               M3–W6
 ```
 
@@ -224,7 +258,9 @@ docs/
 ├── adr/                                  # 一決策一檔，索引 README.md
 └── bdd/
     ├── README.md                         # 標籤約定、Feature↔US 對照、統計
-    └── features/*.feature                # 情境本體；backend/tests/bdd/ 的步驟定義指向這裡
+    └── features/*.feature                # 情境本體；tests/e2e/ 的步驟定義指向這裡
+├── 06_api_design_specification.md        # API 契約說明（欄位以 backend/.../schemas/ 為準）
+└── integration/                          # 外部來源（POC 等）的盤點與對照
 ```
 
 > 模板資料夾 `VibeCoding_Workflow_Templates/` 裡的編號沿用到 `docs/`（02、05、08…）；ADR 與 BDD 因為是一檔多份，改用資料夾。
@@ -277,7 +313,7 @@ extension/dist/
 | :--- | :--- | :--- |
 | 背景 service worker 是否採用、職責切分 | `extension/src/background/` | 05 §1.1 C3（TO-BE 假設） |
 | 擴充功能是否用 bundler | `extension/package.json`、`extension/dist/` | 本文件新增，未有 Q-ID |
-| BDD 執行框架（例如 pytest-bdd） | `backend/tests/bdd/` | 本文件新增，未有 Q-ID |
+| BDD 執行框架（例如 pytest-bdd） | `tests/e2e/` | 本文件新增，未有 Q-ID |
 | 快取位置與技術 | 可能新增 `infrastructure/cache/` | Q-004 |
 | SQLite 向量檢索方式 | `persistence/sqlite/vector_repository.py` | 05 §1.4 |
 | 帳號服務 | `infrastructure/auth/` | Q-004、ADR-007（提議中） |
@@ -299,3 +335,4 @@ extension/dist/
 | 版本 | 日期 | 內容 |
 | :--- | :--- | :--- |
 | v1.0 | 2026-12-12 | 初版：依 05 技術選型與元件切分提出 monorepo 結構（`extension/`、`backend/`、`eval/`、`scripts/`） |
+| v1.1 | 2026-12-13 | 承接 POC 842b0df：測試移到根目錄 `tests/{unit,integration,e2e,fixtures}`、各層再分 backend／extension／scripts（使用者要求）；新增 `scripts/tools/`；`cards-panel/` 先承接 `mascots.js`；新增 `dashboard/settings/`；文件結構補 06 與 `integration/` |

@@ -1142,7 +1142,7 @@ flowchart TB
 
 ## 第 8 部分：模組詳細設計
 
-詳見 `07_module_specification_and_tests.md`（**尚未撰寫**）。模組介面、端點完整清單、請求／回應 schema、錯誤碼**待確認**；API 細節待 `06_api_design_specification.md`。
+詳見 `07_module_specification_and_tests.md`（**尚未撰寫**）。模組介面、端點完整清單、請求／回應 schema、錯誤碼**待確認**；API 細節見 [`06_api_design_specification.md`](06_api_design_specification.md)（v0.1 草稿，2026-12-13）。
 
 ### NFR 實現
 
