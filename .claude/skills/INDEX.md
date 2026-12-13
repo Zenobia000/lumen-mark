@@ -25,6 +25,7 @@
 | 行為對、結構錯，要重整 | `sunnydata-refactor`（使用者觸發） | 不是 `sunnydata-architecture-review`——後者**找**哪裡該動、跨模組；refactor 是凍結護網下一次一個轉換 |
 | 一段程序只有人能做（金鑰、Supabase 開通、第三方後台） | `sunnydata-wizard` | agent 自己能做的步驟不要放進精靈 |
 | 工作要移動到新 session／新 repo／同事手上 | `sunnydata-handoff`（使用者觸發） | 不是 `/compact`——後者原地繼續；handoff 寫在 repo **外**，不是影子文件 |
+| 把計畫、WBS、規格拆成 GitHub issue（開票） | `sunnydata-to-tickets`（使用者觸發） | 不是 `sunnydata-wayfind`——wayfind 的 ticket 是 repo 內的**決策**票；to-tickets 開的是要動手的**工作**票，核准前一律唯讀 |
 | 開分支 / 收尾開 PR | `sunnydata-branch-lifecycle` | |
 | 容器化、CI/CD、部署 | `sunnydata-infrastructure` | |
 | 前端 UI | `sunnydata-shadcn-ui`、`community-*` | |
@@ -149,6 +150,7 @@ Agent 在 `../agents/`，各自只預載下列 skill（subagent 不繼承父層 
 | `sunnydata-questionnaire` | 同上，`to-questionnaire` | MIT | 「grill the send」方法引用；L1 語域與「回答不等於核准」邊界為本專案新增 |
 | `sunnydata-code-review/references/two-axis-review.md` | 同上，`code-review` | MIT | 兩軸與 smell baseline 引用；spec 來源改為通用解析 |
 | `sunnydata-design` 垂直切片段 | 同上，`to-tickets` | MIT | 切片判準與 expand-contract 序列為概念引用 |
+| `sunnydata-to-tickets` | 同上，`skills/engineering/to-tickets`（`255351f`） | MIT | 正文改繁中；加「核准前唯讀」硬閘、WBS 切片／工作包對應、`gh --parent`／`--blocked-by` 發布、`role:*` label；未引入本機檔案模式、上游的 tracker 設定步驟與 `agents/openai.yaml`。更新：手動 diff 上游 |
 | `sunnydata-testing` 接縫與反模式段 | 同上，`tdd` | MIT | 概念引用，措辭重寫 |
 | `.claude/WORKFLOW.md` Context 衛生段 | 同上，`ask-matt` 的 context hygiene / smart zone | MIT | 概念引用，改綁 `sunnydata-design` 兩階段 |
 | `sunnydata-prototype`、`sunnydata-wizard`（含 `template.sh`）、`sunnydata-refactor`、`sunnydata-handoff` | [Zenobia000/agent-skills-starter](https://github.com/Zenobia000/agent-skills-starter) `11dce48` 的 `prototype`／`wizard`／`refactor`／`handoff`，其上游為 [luca-skills](https://github.com/Luca0x5755/luca-skills) `1434be8` ← mattpocock/skills | MIT（聲明見根目錄 `THIRD-PARTY-NOTICES.md`） | 手動 diff 上游；已改名 `sunnydata-*`、正文改繁中、交叉引用改接本專案 skill 與 `rules/git-workflow.md`、加入本專案設計約束 |
