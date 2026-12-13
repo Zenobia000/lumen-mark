@@ -31,7 +31,7 @@ def create_app():
     @app.errorhandler(ServiceError)
     def service_error(exc):
         """三卡與問答的設定錯誤、Ollama 錯誤都由這裡轉成 API 錯誤格式。"""
-        return api_error(exc.http_status, exc.code, str(exc))
+        return api_error(exc.http_status, exc.code, str(exc), retryable=exc.retryable)
 
     @app.errorhandler(InternalServerError)
     def internal_error(_error):
