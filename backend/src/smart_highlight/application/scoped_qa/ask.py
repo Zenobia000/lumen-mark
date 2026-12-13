@@ -25,6 +25,7 @@ from smart_highlight.domain.retrieval_index.chunking import (
 )
 from smart_highlight.application.policies.authorization import authorize_ask
 from smart_highlight.infrastructure.persistence.sqlite.embedding_cache import EmbeddingStore
+from smart_highlight.infrastructure.providers import openai_provider
 from smart_highlight.infrastructure.providers.ollama_provider import OllamaProvider, get_base_url, get_options
 from smart_highlight.infrastructure.web.schemas import AskRequest, AskResponse, GeneratedAnswer, RetrievedChunk
 
@@ -46,9 +47,35 @@ RAG_SYSTEM_PROMPT = """你是 Smart Highlight 的選材問答助理，只能根�
 # 設定
 # ─────────────────────────────────────────────
 
+QA_PROVIDERS = ("ollama", "openai")
+
+
+def get_provider_kind() -> str:
+    """問答（嵌入＋生成）的 provider：SMART_HIGHLIGHT_QA_PROVIDER（預設 ollama）。全後端只在這裡讀這個設定。
+    授權政策把 mock／ollama 以外的名稱一律視為雲端（fail-closed）；get_config 依同一個值選實際 provider。"""
+    return os.getenv("SMART_HIGHLIGHT_QA_PROVIDER", "").strip().lower() or "ollama"
+
+
 def get_config() -> dict:
+    """config["provider"] 實作 base.ChatProvider／EmbeddingProvider；只在授權通過後才會被呼叫。"""
+    name = get_provider_kind()
+    if name not in QA_PROVIDERS:
+        raise ServiceError(500, "CONFIG_ERROR", "SMART_HIGHLIGHT_QA_PROVIDER 必須為 ollama 或 openai。")
+    if name == "openai":
+        settings = openai_provider.get_settings()
+        return {
+            "provider_name": "openai",
+            "provider": openai_provider.OpenAIProvider(settings["api_key"], settings["base_url"]),
+            "embed_model": settings["embed_model"],
+            "chat_model": settings["chat_model"],
+            "options": {},
+            "embed_options": {},
+        }
+    base_url = get_base_url()
     return {
-        "base_url": get_base_url(),
+        "provider_name": "ollama",
+        "provider": OllamaProvider(base_url),
+        "base_url": base_url,
         "embed_model": os.getenv("OLLAMA_EMBED_MODEL", "").strip() or DEFAULT_EMBED_MODEL,
         "chat_model": os.getenv("OLLAMA_RAG_MODEL", "").strip() or DEFAULT_CHAT_MODEL,
         "options": get_options(),
@@ -70,18 +97,20 @@ def embed_texts(config: dict, texts: list[str], uncached: tuple[str, ...] = ()) 
     texts 先查快取、算完存回去；uncached（例如問題，很少重複）每次重算、不存。
     """
     model = config["embed_model"]
+    # 快取鍵帶 provider＋嵌入模型（約束 5）：同名模型在不同 provider 的向量不可混用
+    cache_key = f'{config["provider_name"]}:{model}'
     try:
-        found = _store.get_many(model, texts)
+        found = _store.get_many(cache_key, texts)
     except sqlite3.Error:
         found = {}   # 快取檔壞了不影響問答，只是要重算
     missing = list(dict.fromkeys(t for t in texts if t not in found))
     to_compute = missing + list(uncached)
 
     if to_compute:
-        vectors = OllamaProvider(config["base_url"]).embed(model, to_compute, config["embed_options"])
+        vectors = config["provider"].embed(model, to_compute, config["embed_options"])
         computed = {text: array("d", vector) for text, vector in zip(to_compute, vectors)}
         try:
-            _store.put_many(model, {t: computed[t] for t in missing})
+            _store.put_many(cache_key, {t: computed[t] for t in missing})
         except sqlite3.Error:
             pass     # 存不進去下次再算，這次照常回答
         found.update(computed)
@@ -169,27 +198,26 @@ def generate_answer(config: dict, question: str, retrieved: list[dict]) -> Gener
     ]
     options = {"temperature": 0, **config["options"]}
     try:
-        content = OllamaProvider(config["base_url"]).chat(
+        content = config["provider"].chat(
             config["chat_model"], messages, GeneratedAnswer.model_json_schema(), options
         )
         result = GeneratedAnswer.model_validate_json(content)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise ServiceError(502, "OLLAMA_INVALID_RESPONSE", "Ollama 回傳的答案不符合格式。") from exc
+    except (KeyError, IndexError, TypeError, ValueError) as exc:
+        if config["provider_name"] == "ollama":
+            raise ServiceError(502, "OLLAMA_INVALID_RESPONSE", "Ollama 回傳的答案不符合格式。") from exc
+        raise ServiceError(
+            502, "PROVIDER_INVALID_RESPONSE", "雲端模型回傳的答案不符合格式。", retryable=True
+        ) from None
 
     citations = validate_citations(result.answer, result.citations, len(retrieved))
     return GeneratedAnswer(answer=result.answer.strip(), citations=citations, insufficient=result.insufficient)
 
 
-def get_provider_kind() -> str:
-    """問答（嵌入＋生成）的 provider：SMART_HIGHLIGHT_QA_PROVIDER（預設 ollama）。
-    授權政策把 mock／ollama 以外的名稱一律視為雲端（fail-closed）。"""
-    return os.getenv("SMART_HIGHLIGHT_QA_PROVIDER", "").strip().lower() or "ollama"
-
-
 def answer_question(payload: AskRequest) -> AskResponse:
-    config = get_config()
     provider = get_provider_kind()
-    authorize_ask(provider, payload.snapshots, payload.consent, config["base_url"] if provider == "ollama" else None)  # 嵌入與生成之前先授權（S3）
+    # 授權在前（S3）：遠端 Ollama 也算外送，所以 ollama 要帶 base URL（只讀 OLLAMA_BASE_URL，不碰金鑰）
+    authorize_ask(provider, payload.snapshots, payload.consent, get_base_url() if provider == "ollama" else None)
+    config = get_config()   # 授權之後才讀 provider 設定與金鑰
     chunks = collect_chunks(payload)
 
     started = time.perf_counter()

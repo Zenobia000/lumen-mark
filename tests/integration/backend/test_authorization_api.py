@@ -19,7 +19,8 @@ SNAPSHOT = {
 }
 BACKEND_ON = {"SMART_HIGHLIGHT_CLOUD_ENABLED": "on"}
 BACKEND_OFF = {"SMART_HIGHLIGHT_CLOUD_ENABLED": "off"}
-CLOUD_URLOPEN = "smart_highlight.infrastructure.providers.ollama_provider.urlopen"
+CLOUD_URLOPEN = "smart_highlight.infrastructure.providers.openai_provider.urlopen"
+LOCAL_URLOPEN = "smart_highlight.infrastructure.providers.ollama_provider.urlopen"
 
 
 class AuthorizationTestCase(unittest.TestCase):
@@ -93,6 +94,8 @@ class TestAskAuthorization(AuthorizationTestCase):
         self.addCleanup(tmp.cleanup)
         env = patch.dict("os.environ", {
             "SMART_HIGHLIGHT_QA_PROVIDER": "openai",   # 設定的問答 provider 是雲端
+            "OPENAI_API_KEY": "sk-test-not-a-real-key",
+            "OPENAI_BASE_URL": "",
             "RAG_EMBED_CACHE": "off",
         })
         env.start()
@@ -101,9 +104,23 @@ class TestAskAuthorization(AuthorizationTestCase):
         network = patch(CLOUD_URLOPEN, self.cloud)
         network.start()
         self.addCleanup(network.stop)
+        self.local = MagicMock(side_effect=self.fake_ollama)  # 本機 Ollama 替身（預設 provider 用）
+        local = patch(LOCAL_URLOPEN, self.local)
+        local.start()
+        self.addCleanup(local.stop)
 
     @staticmethod
     def fake_cloud(request, timeout):
+        """OpenAI 格式：/embeddings 與 /chat/completions。"""
+        body = json.loads(request.data)
+        if request.full_url.endswith("/embeddings"):
+            data = [{"index": i, "embedding": [1.0, 0.0]} for i in range(len(body["input"]))]
+            return BytesIO(json.dumps({"data": data}).encode())
+        content = json.dumps({"answer": "八國聯軍攻入北京。[1]", "citations": [1], "insufficient": False}, ensure_ascii=False)
+        return BytesIO(json.dumps({"choices": [{"message": {"role": "assistant", "content": content}}]}).encode())
+
+    @staticmethod
+    def fake_ollama(request, timeout):
         body = json.loads(request.data)
         if request.full_url.endswith("/api/embed"):
             return BytesIO(json.dumps({"embeddings": [[1.0, 0.0] for _ in body["input"]]}).encode())
@@ -138,11 +155,13 @@ class TestAskAuthorization(AuthorizationTestCase):
         response = self.ask(BACKEND_ON, consent={"cloud_inference": True, "cloud_embedding": True})
         self.assertEqual(response.status_code, 200)
         self.assertGreaterEqual(self.cloud.call_count, 2)  # 嵌入＋生成
+        self.local.assert_not_called()
 
     def test_default_provider_is_local_and_needs_no_consent(self):
         with patch.dict("os.environ", {"SMART_HIGHLIGHT_QA_PROVIDER": ""}):
             response = self.ask(BACKEND_OFF)
         self.assertEqual(response.status_code, 200)
+        self.cloud.assert_not_called()
 
     def test_duplicate_snapshots_are_rejected_before_any_call(self):
         response = self.ask(BACKEND_ON, snapshots=[SNAPSHOT, SNAPSHOT])
@@ -165,8 +184,8 @@ class TestRemoteOllamaIsEgress(AuthorizationTestCase):
         })
         env.start()
         self.addCleanup(env.stop)
-        self.ollama = MagicMock(side_effect=TestAskAuthorization.fake_cloud)
-        network = patch(CLOUD_URLOPEN, self.ollama)
+        self.ollama = MagicMock(side_effect=TestAskAuthorization.fake_ollama)  # Ollama 格式替身
+        network = patch(LOCAL_URLOPEN, self.ollama)   # 遠端 Ollama 也走 ollama_provider
         network.start()
         self.addCleanup(network.stop)
 
