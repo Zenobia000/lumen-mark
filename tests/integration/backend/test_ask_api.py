@@ -267,8 +267,20 @@ class TestAskApi(unittest.TestCase):
         self.assertEqual({p["snapshot_id"] for p in second["retrieved"]}, {"src_b@oldid=2"})
         cited = {p["snapshot_id"] for p in second["retrieved"] if p["n"] in second["citations"]}
         self.assertEqual(cited, {"src_b@oldid=2"})
-        sent = "".join(fake.calls("/api/embed")[0]["input"]) + fake.calls("/api/chat")[0]["messages"][1]["content"]
-        self.assertNotIn("八國聯軍", sent)   # A 的內容沒有外送到嵌入或生成
+        # A 的每一段原文與識別都不能外送：逐段、逐次呼叫檢查（只查標題會漏掉不含標題字樣的段落）
+        outbound = {
+            "embed": [json.dumps(body["input"], ensure_ascii=False) for body in fake.calls("/api/embed")],
+            "chat": [json.dumps(body["messages"], ensure_ascii=False) for body in fake.calls("/api/chat")],
+        }
+        self.assertTrue(outbound["embed"] and outbound["chat"])
+        forbidden = [p["text"] for p in SNAPSHOT_A["paragraphs"]] + [
+            SNAPSHOT_A["source_id"], SNAPSHOT_A["snapshot_id"], SNAPSHOT_A["title"], SNAPSHOT_A["url"],
+        ]
+        for task, bodies in outbound.items():
+            for i, body in enumerate(bodies):
+                for text in forbidden:
+                    with self.subTest(task=task, call=i, forbidden=text):
+                        self.assertNotIn(text, body)
 
     def test_passes_num_gpu_to_ollama_when_set(self):
         fake = FakeOllama()
