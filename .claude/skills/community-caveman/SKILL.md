@@ -90,4 +90,4 @@ Plain prose, then resume:
 
 ---
 
-<!-- Backup copy of JuliusBrussee/caveman skills/caveman @ c5fea1e (Apache-2.0, see LICENSE). Modified: renamed to community-caveman; ultracave/megacave bundled under references/. Plugin hooks not included. -->
+<!-- Adapted from JuliusBrussee/caveman skills/caveman @ c5fea1e (Apache-2.0, see LICENSE). Modified: renamed to community-caveman; ultracave/megacave bundled under references/. Plugin hooks not included. -->
