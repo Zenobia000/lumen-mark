@@ -22,7 +22,7 @@
 | [ADR-008](ADR-008-private-graphrag-in-local-sqlite.md) | GraphRAG 私人關係索引存本機 SQLite，前端以 Cytoscape.js 呈現 | 已接受 | 2026-12-12 | D-008 | I1、I2、I3、J3、S2、S3、DS2 | 第 5、6.5、6.6、7、8 節 | — |
 | [ADR-009](ADR-009-utf16-paragraph-offsets-and-content-derived-ids.md) | 錨點以段內 UTF-16 位置表示，識別碼由內容推導（細化 ADR-003） | 已接受 | 2026-12-13 | D-009 | B1–B2、C1–C3、S2、DS1、DS2 | 第 7 節（S2） | — |
 | [ADR-010](ADR-010-local-models-as-dev-only-provider.md) | 地端模型（Ollama）只作開發與測試用 provider，預設 mock（細化 ADR-001／004／005） | 已接受 | 2026-12-13 | D-010 | A2、C1–C3、S1、S2、S3、DS2 | 第 3.3 節 | Q-001 |
-| [ADR-011](ADR-011-openai-first-cloud-provider-and-embedding-baseline-deviation.md) | 第一個雲端供應商接 OpenAI；嵌入基線暫由 Google 偏離為 OpenAI | **提議中**（偏離 prd_init，待使用者確認） | 2026-12-13 | D-011 | A2、B1、C1–C3、S1、S2、S3、DS2 | 第 1、8 節 | Q-001、Q-003 |
+| [ADR-011](ADR-011-openai-first-cloud-provider-and-embedding-baseline-deviation.md) | 第一個雲端供應商接 OpenAI；嵌入基線暫由 Google 偏離為 OpenAI | 已接受（偏離 prd_init，2026-12-13 使用者確認） | 2026-12-13 | D-011 | A2、B1、C1–C3、S1、S2、S3、DS2 | 第 1、8 節 | Q-001、Q-003 |
 
 **狀態用詞**（沿用 `VibeCoding_Workflow_Templates/04_architecture_decision_record_template.md`）：`提議中`／`已接受`／`已取代`／`已棄用`。02 PRD 第 5.2 節的 D-ID 狀態使用同一組用詞。
 
