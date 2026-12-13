@@ -7,6 +7,7 @@
 
   const listeners = [];
   const openedTabs = [];
+  const store = {};   // chrome.storage.local 替身（api-config、consent 用）
 
   /** 依序詢問每個 listener，第一個回應的為準。 */
   function dispatch(message, callback) {
@@ -35,6 +36,7 @@
       onMessage: { addListener: (fn) => listeners.push(fn) },
       sendMessage: (message, callback) => setTimeout(() => dispatch(message, callback), 0)
     },
+    storage: { local: { get: async (key) => (key in store ? { [key]: store[key] } : {}), set: async (items) => Object.assign(store, items) } },
     action: { onClicked: { addListener() {} } },
     tabs: { create: async (options) => { openedTabs.push(options.url); } }
   };

@@ -282,6 +282,84 @@
     Boolean(await selectAndSave("北京使館區", "已收藏"))
       && (await storage.listKnowledge()).length === 2);
 
+  // 13b. 403 NOT_AUTHORIZED：用真的 background/api-client.js，只替身 fetch 回 403（S3）
+  await loadScript("../../../extension/src/background/api-client.js");
+  window.__useRealAnalyzeClient = true;
+  const realFetch = window.fetch;
+  const requests = [];
+  const denial = (body) => {
+    window.fetch = async (url, options) => {
+      requests.push(JSON.parse(options.body));
+      return new Response(JSON.stringify({ status: "error", code: "NOT_AUTHORIZED", retryable: false, error: "後端字串", ...body }),
+        { status: 403, headers: { "Content-Type": "application/json" } });
+    };
+  };
+  const panelTexts = () => [...shadow().querySelectorAll(".panel h2")].map((h) => h.textContent);
+  const cardLinks = () => [...shadow().querySelectorAll(".card .row a")].filter((a) => !a.hidden);
+  const liveRegions = () => [...shadow().querySelectorAll('[role="status"]')].filter((el) => !el.dataset.role);
+  const clickableSave = () => [...shadow().querySelectorAll(".sv")].every((b) => !b.disabled);
+
+  for (const scenario of [
+    { name: "CONSENT_REQUIRED／cloud_inference", body: { reason: "CONSENT_REQUIRED", purpose: "cloud_inference" },
+      title: "需要你的同意", text: "雲端生成", link: "#settings-consent-cloud_inference" },
+    { name: "CONSENT_REQUIRED／cloud_embedding", body: { reason: "CONSENT_REQUIRED", purpose: "cloud_embedding" },
+      title: "需要你的同意", text: "雲端嵌入", link: "#settings-consent-cloud_embedding" },
+    { name: "BACKEND_CLOUD_DISABLED", body: { reason: "BACKEND_CLOUD_DISABLED" },
+      title: "雲端服務沒有開啟", text: "沒有開放雲端模型", link: null }
+  ]) {
+    denial(scenario.body);
+    requests.length = 0;
+    userSelects(findTextRange("中國賠銀四億五千萬兩"));
+    findTrigger().click();
+    const shown = await waitFor(() => panelTexts().includes(scenario.title) && panelTexts().length === 3);
+    const body = shadow().querySelector(".panel p").textContent;
+    const links = cardLinks();
+    const live = liveRegions().map((el) => el.textContent).filter(Boolean);
+    const faces = [...shadow().querySelectorAll("[data-expression]")].map((el) => el.dataset.expression);
+
+    check(`403 ${scenario.name}：三張卡都換成 blocked 提示`, Boolean(shown) && body.includes(scenario.text), body.slice(0, 40));
+    check(`403 ${scenario.name}：不顯示後端字串、沒有「分析失敗」`, !shadow().textContent.includes("後端字串")
+      && !panelTexts().includes("分析失敗"));
+    check(`403 ${scenario.name}：請求有帶 consent（預設全 false）`,
+      JSON.stringify(requests[0]?.consent) === JSON.stringify({ cloud_inference: false, cloud_embedding: false }),
+      JSON.stringify(requests[0]?.consent));
+    check(`403 ${scenario.name}：連結${scenario.link ? "指向對應開關、新分頁開啟" : "不出現"}`,
+      scenario.link
+        ? links.length === 3 && links.every((a) => a.getAttribute("href").endsWith(scenario.link) && a.target === "_blank"
+            && a.textContent === "前往設定開啟（在新分頁開啟）")
+        : links.length === 0,
+      links[0]?.getAttribute("href") || "無連結");
+    check(`403 ${scenario.name}：沒有重試鈕`, ![...shadow().querySelectorAll("button")].some((b) => /重試|再試/.test(b.textContent)));
+    check(`403 ${scenario.name}：收藏鈕可按`, clickableSave());
+    check(`403 ${scenario.name}：role=status 只有一個且只播報這一則`, live.length === 1 && live[0].startsWith(scenario.title),
+      `${live.length} 個`);
+    check(`403 ${scenario.name}：吉祥物表情維持 idle`, faces.length > 0 && faces.every((f) => f === "idle"), faces.join("/"));
+  }
+
+  // 展開一張卡後表情仍是 idle，且按卡片上的「收藏」真的存得進去（沒有三卡也能收藏，B-2）
+  // 還沒收藏過的一段文字：blocked 的三卡也要能收藏，而且真的新增一筆
+  denial({ reason: "CONSENT_REQUIRED", purpose: "cloud_inference" });
+  userSelects(findTextRange("師趙三多首次提出「扶清滅洋」"));
+  findTrigger().click();
+  await waitFor(() => panelTexts().includes("需要你的同意") && clickableSave());
+  const mascot = () => shadow().querySelector('[aria-label="影響與案例"]');
+  await waitFor(() => mascot()?.dataset.s === "cloud");
+  mascot().click();
+  const cardOpened = await waitFor(() => mascot()?.dataset.s === "card");
+  await new Promise((resolve) => setTimeout(resolve, 900));   // 卡片展開動畫的表情計時器都跑完
+  const openedFaces = [...shadow().querySelectorAll("[data-expression]")].map((el) => el.dataset.expression);
+  check("403 blocked：展開卡片後表情仍維持 idle", Boolean(cardOpened) && openedFaces.length > 0 && openedFaces.every((f) => f === "idle"), openedFaces.join("/"));
+  const beforeCount = (await storage.listHighlights()).length;
+  hideToast();
+  shadow().querySelector(".sv:not(:disabled)").click();
+  const savedToast = await waitToast("已收藏");
+  check("403 blocked：按卡片上的「收藏」存下反白，資料庫新增一筆（沒有三卡）",
+    Boolean(savedToast) && (await storage.listHighlights()).length === beforeCount + 1,
+    `${beforeCount} → ${(await storage.listHighlights()).length}｜toast=${toastElement()?.textContent}`);
+
+  window.fetch = realFetch;
+  window.__useRealAnalyzeClient = false;
+
   // 14. Dashboard 入口
   toastElement()?.querySelector("a")?.click();
   const opened = await waitFor(() => window.__chromeStub.openedTabs.length > 0);
