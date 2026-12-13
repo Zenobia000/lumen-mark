@@ -1,0 +1,6 @@
+# Python 執行測試時產生的快取
+__pycache__/
+*.pyc
+
+# Dashboard 匯出檔（含個人收藏內容，不進版控）
+smart-highlight-export-*.json
