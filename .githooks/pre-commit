@@ -25,7 +25,9 @@ EOF
 
 # 2. 掃 staged 內容有沒有寫死的憑證。這六條與各分支的 agent hook 同一組，
 #    兩層防線必須看同樣的東西，否則 agent 擋得住的，人手動 commit 就漏掉。
-secret_re='^\+.*(sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30,}|AIza[A-Za-z0-9_-]{30,}|AKIA[A-Z0-9]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)'
+#    金鑰前綴前面必須是非識別字字元（或行首）：否則 flask-with-cloud-model-apis
+#    這類檔名裡的「sk-with-…」會被當成 OpenAI key（2026-12-13 合併 SRS 時誤擋）。
+secret_re='^\+(.*[^A-Za-z0-9_-])?(sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30,}|AIza[A-Za-z0-9_-]{30,}|AKIA[A-Z0-9]{16})|^\+.*-----BEGIN [A-Z ]*PRIVATE KEY-----'
 if git diff --cached -U0 | grep -nE "$secret_re" >/dev/null 2>&1; then
   echo "🔴 擋下：偵測到疑似寫死的憑證或私鑰。改用環境變數讀取。"
   git diff --cached -U0 | grep -nE "$secret_re" | head -3
