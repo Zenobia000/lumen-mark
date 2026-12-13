@@ -102,6 +102,7 @@
 | `community-ux-bencium-controlled` | 保守、受控的 UX 規格 |
 | `community-ux-bencium-innovative` | 創新型 UX 規格 |
 | `community-web-guidelines` | Web interface guidelines |
+| `community-caveman` | 精簡回答語氣（`ultra`／`wenyan` 兩檔在 `references/`）；**備份用**，日常用全域安裝（`~/.claude/skills/caveman`）的版本。只改呈現，不改判準——與 `rules/plain-language-answers.md`「何時不可以白話」衝突時以該規則為準 |
 
 這些是資料庫，不代表每個專案都要啟用。
 
@@ -138,6 +139,7 @@
 | `sunnydata-testing` 接縫與反模式段 | 同上，`tdd` | MIT | 概念引用，措辭重寫 |
 | `.claude/WORKFLOW.md` Context 衛生段 | 同上，`ask-matt` 的 context hygiene / smart zone | MIT | 概念引用，改綁 `sunnydata-design` 兩階段 |
 | `sunnydata-prototype`、`sunnydata-wizard`（含 `template.sh`）、`sunnydata-refactor`、`sunnydata-handoff` | [Zenobia000/agent-skills-starter](https://github.com/Zenobia000/agent-skills-starter) `11dce48` 的 `prototype`／`wizard`／`refactor`／`handoff`，其上游為 [luca-skills](https://github.com/Luca0x5755/luca-skills) `1434be8` ← mattpocock/skills | MIT（聲明見根目錄 `THIRD-PARTY-NOTICES.md`） | 手動 diff 上游；已改名 `sunnydata-*`、正文改繁中、交叉引用改接本專案 skill 與 `rules/git-workflow.md`、加入本專案設計約束 |
+| `community-caveman`（含 `references/ultracave.md`、`megacave.md`） | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) `c5fea1e` 的 `skills/caveman`、`ultracave`、`megacave` | Apache-2.0（`LICENSE` 隨資料夾保留） | 備份；改名 `community-caveman`、兩個模式併入 `references/`；不含 plugin 的 SessionStart／UserPromptSubmit hooks（違反 `hooks/README.md` 准入）。更新：重 clone 上游後覆蓋並重套這三處修改 |
 | `.claude/hooks/guard-*.sh`＋`test-*.sh`、`.githooks/`、`scripts/check*.sh` | 同上 | MIT | guard 改為 jq→Python 退路、放行 `reset --hard backup/*`、matcher 加 PowerShell；`check-skill-map.sh` 加 `BARE_NAME_RE` 以讀本檔的無斜線寫法 |
 
 全域共用：把 skill 目錄 symlink 到 `~/.claude/skills/`，檔案實體留在專案內（版控追得到），全域只放捷徑。

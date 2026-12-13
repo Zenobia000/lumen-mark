@@ -11,6 +11,8 @@
 
 取自 [Zenobia000/agent-skills-starter](https://github.com/Zenobia000/agent-skills-starter) commit `11dce48`（2026-12-12 擷取）。已修改：改名 `sunnydata-*`、正文改繁體中文並改接本專案的 skill 與規則、guard 解析改為 jq→Python 退路、放行 `reset --hard backup/*`、`check-skill-map.sh` 支援無斜線的路由寫法。完整修改說明見 `.claude/skills/INDEX.md` 的「已引入的外部來源」。
 
+`.claude/skills/community-caveman/` 取自 [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) commit `c5fea1e`，依 **Apache License 2.0** 使用，授權全文在該資料夾的 `LICENSE`。已修改：`name` 改為 `community-caveman`、`ultracave`／`megacave` 兩個 skill 併入 `references/`、別名指向改寫；未收錄 plugin hooks。
+
 其他經 mattpocock/skills 概念引用的內容（`sunnydata-codebase-design` 等）早於本次引入，來源記錄在同一張表。
 
 ---

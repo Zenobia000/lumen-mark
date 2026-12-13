@@ -37,11 +37,11 @@ claude-Godzilla-z/
 │   │   ├── language-register.md        # 文件的 L1/L2/L3 語域
 │   │   └── plain-language-answers.md   # 對話語域：何時翻到決策層
 │   │
-│   ├── skills/          (32 個，按需載入)
+│   ├── skills/          (33 個，按需載入)
 │   │   ├── INDEX.md                    # 情境路由表
 │   │   ├── adhd-dev-mode/              # 輸出密度治理
 │   │   ├── sunnydata-*/       (22)     # 軟體工程能力庫
-│   │   └── community-*/       (9)      # 社群 UI／UX／效能能力
+│   │   └── community-*/       (10)      # 社群 UI／UX／效能能力
 │   │
 │   ├── agents/          (8 個，需要隔離時才派出)
 │   │   ├── architect.md                # 唯讀架構第二意見
