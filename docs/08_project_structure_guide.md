@@ -1,6 +1,6 @@
 # 專案結構指南 - Smart Highlight
 
-> **版本:** v1.2 | **更新:** 2026-12-13 | **狀態:** 草稿（設計提案，尚無應用程式碼） | **負責人:** 待團隊指派
+> **版本:** v1.3 | **更新:** 2026-12-13 | **狀態:** 草稿（設計提案，尚無應用程式碼） | **負責人:** 待團隊指派
 >
 > **上游**：技術選型與元件切分見 [`05_architecture_and_design_document.md`](05_architecture_and_design_document.md)（§1.1 Container 清單、§1.1 Component「Flask API」、§1.2 限界上下文、§1.2.5 戰術設計、§1.3 分層）；決策見 [`adr/README.md`](adr/README.md)；驗收情境見 [`bdd/README.md`](bdd/README.md)。
 >
@@ -200,12 +200,13 @@ tests/
 │   └── scripts/                      # 展示機重裝重跑（W4）
 ├── fixtures/                         # 共用測試資料
 │   ├── snapshots/                    # 固定快照（保留授權 README）                           ← POC tests/fixtures/snapshots/
-│   ├── backend/                      # conftest 共用設定、provider 錄製回應
+│   ├── backend/                      # （預留）provider 錄製回應等後端共用資料；替身目前寫在各測試檔（例如 test_ask_api.py 的 FakeOllama）
 │   └── extension/                    # （預留）擴充功能共用測試資料；e2e 替身目前在 e2e/browser/，demo_data.js 在 extension/src/dashboard/
-└── conftest.py                       # pytest 根設定：路徑、暫存 SQLite、固定時鐘
+└── __init__.py                       # 放 Python 測試的資料夾一路都是 package（子資料夾沒有 __init__.py，unittest 會略過）；沒有 conftest，框架是 unittest＋node --test
 ```
 
 **規則**
+- 框架：Python 用 stdlib `unittest`、JS 用 `node --test`，不用 pytest（PM 決定，見 [07](07_test_strategy_and_plan.md) QA-Q6）。統一入口是 `scripts/test.sh`／`scripts/test.ps1`，以 `PYTHONPATH=backend/src` 執行；暫存 SQLite、假 provider 等由各測試檔自己在 `setUp` 建立。
 - 測試標註真實服務或測試替身（MVP 驗收要求）；`unit/` 一律替身。
 - 檔名帶穩定 ID 或對象：`test_citation_validator.py`、`anchor.test.js`；情境測試在 docstring／describe 寫 `C2`、`MVP-15`。
 - 大型 HTML fixture（例如維基頁面）下載後不提交，由 `scripts/tools/` 抓取。
@@ -337,4 +338,5 @@ extension/dist/
 | :--- | :--- | :--- |
 | v1.0 | 2026-12-12 | 初版：依 05 技術選型與元件切分提出 monorepo 結構（`extension/`、`backend/`、`eval/`、`scripts/`） |
 | v1.1 | 2026-12-13 | 承接 POC 842b0df：測試移到根目錄 `tests/{unit,integration,e2e,fixtures}`、各層再分 backend／extension／scripts（使用者要求）；新增 `scripts/tools/`；`cards-panel/` 先承接 `mascots.js`；新增 `dashboard/settings/`；文件結構補 06 與 `integration/` |
+| v1.3 | 2026-12-13 | 測試結構改成符合現況（QA-Q6）：拿掉 `conftest.py`／pytest 的寫法，改寫成 unittest＋`node --test`、Python 測試資料夾的 `__init__.py`、統一入口 `scripts/test.*`；`fixtures/backend/` 標為預留 |
 | v1.2 | 2026-12-13 | 測試結構的 e2e 路徑對齊實際目錄（R2-QA）：`e2e/extension/` → `e2e/browser/`（替身 `chrome_stub.js`、`background_mock.js` 一起放這裡）；新增 `e2e/manual/`（POC `docs/sit/cases/`）；`serve.py` 說明改指 `tests/e2e/browser/` |
