@@ -94,7 +94,7 @@ class TestAskAuthorization(AuthorizationTestCase):
         self.addCleanup(tmp.cleanup)
         env = patch.dict("os.environ", {
             "SMART_HIGHLIGHT_QA_PROVIDER": "openai",   # 設定的問答 provider 是雲端
-            "OPENAI_API_KEY": "sk-test-not-a-real-key",
+            "OPENAI_API_KEY": "xxxx-test-placeholder",
             "OPENAI_BASE_URL": "",
             "RAG_EMBED_CACHE": "off",
         })
