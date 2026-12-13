@@ -32,6 +32,19 @@
 | 2 個以上真正獨立的子任務 | `sunnydata-parallel-agents` | 有共享狀態或先後依賴就不要平行 |
 | 新增或修改 skill | `sunnydata-skill-authoring` | |
 
+## 職能 Agent 與預載 Skill
+
+Agent 在 `../agents/`，各自只預載下列 skill（subagent 不繼承父層 skill）。
+
+| Agent | 職能 | 預載 skill | 寫入 |
+|---|---|---|---|
+| `architect` | 架構師：邊界、品質屬性、ADR、契約 | `sunnydata-architecture-review`、`sunnydata-codebase-design`、`sunnydata-api-design` | 唯讀 |
+| `fullstack-developer` | 全端：`extension/`＋`backend/` 垂直切片 | `sunnydata-design`、`sunnydata-api-design`、`sunnydata-testing`、`sunnydata-debugging`、`sunnydata-security` | `extension/`、`backend/`、`scripts/` |
+| `ai-algorithm-engineer` | AI 算法：提示詞、檢索、路由、引文校驗、`eval/` | `sunnydata-testing`、`sunnydata-debugging`、`sunnydata-security`、`sunnydata-deep-research` | backend 的 AI 相關模組與 `eval/` |
+| `uiux-designer` | UIUX：三卡面板、Dashboard、文案、a11y | `community-ui-design-system`、`community-frontend-design`、`community-a11y-audit`、`community-web-guidelines`、`community-ux-bencium-controlled` | `extension/` 內畫面與 `shared/{a11y,i18n}`（無 Bash） |
+
+品質關卡型 agent（`code-quality-specialist`、`security-infrastructure-auditor`、`deployment-expert`、`documentation-specialist`、`test-automation-engineer`、`end-to-end-validation-specialist`、`build-error-resolver`）維持原樣。寫入範圍靠 agent 本文約束，不是強制權限。
+
 ## 輸出治理
 
 | Skill | 使用時機 | 邊界 |

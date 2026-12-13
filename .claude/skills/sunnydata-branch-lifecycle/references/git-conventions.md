@@ -27,6 +27,21 @@ Diff 已經是 WHAT 的單一真相源，重述 diff 是噪音。
 
 寫 body 時每一句都要帶新資訊，不重述 diff、不重述 subject；引用具體檔案行號比泛泛而談有用十倍。一個 commit 做一件事，可獨立 review、獨立 revert。
 
+## 本專案慣例（lumen-mark）
+
+交接資訊（測試結果表格、截圖、決策）寫在 PR 描述，commit 保持薄。PR 模板在 `.github/pull_request_template.md`，**以模板優先**。
+
+**Commit／PR 標題格式**：`type(scope): subject`
+
+- type：`feat`、`fix`、`docs`、`refactor`、`test`、`chore`。
+- scope：優先填 SRS 功能代號（`A2`、`C2`、`S1`）；跨多個或無對應時填 area（`docs`、`harness`、`githooks`）。
+- subject：英文、祈使句、< 72 字元。
+- Body：預設不寫；只在動機非顯而易見或有 `BREAKING:` 時寫。issue 關聯寫在 PR 描述，不重複進 commit。
+
+**Merge 策略**：預設 **squash**（PR 標題即 main 上的 commit subject，GitHub 自動附 `(#PR)`）。例外用 merge commit：整合分支（例如 M1 里程碑）併回 main，或 PR 內有刻意整理、需各自 revert 的 commit。不用 rebase merge。Repo 設定：squash 預設訊息選「只用 PR 標題」。
+
+**編號**：SRS 功能代號是主鍵；`#` 編號只當連結。issue 與 PR 共用同一編號序列，文字中一律帶前綴（`issue #12`、`PR #45`）。分支名 `type/<SRS-ID>-<issue 編號>-<short-description>`，例如 `feat/A2-12-cards-panel`。PR 描述用 `Closes #12` 關閉 ticket（GitHub 只認這個關鍵字格式，不要寫成 `Closes issue #12`）。
+
 ## Commit 歷史稽核（Phase 2 Step 2 使用）
 
 | 檢查 | 失敗時的動作 |
