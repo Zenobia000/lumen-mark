@@ -3,7 +3,7 @@
  *
  * 接收 content script 的訊息：
  *   SMART_HIGHLIGHT_SAVE            → 產生文章快照、知識組與收藏位置並寫入 IndexedDB
- *   SMART_HIGHLIGHT_OPEN_DASHBOARD  → 開啟 Dashboard 分頁
+ *   SMART_HIGHLIGHT_OPEN_DASHBOARD  → 開啟 Dashboard 分頁（可帶白名單內的 hash，例如 #settings-consent-cloud_inference）
  *
  * 回應格式（與 MVP 的 { ok, data | error } 相同風格）：
  *   成功 { ok: true,  status: "created" | "duplicate", highlight, knowledge,
@@ -58,8 +58,18 @@
     return { ok: true, ...result };
   }
 
-  async function openDashboard() {
-    await chrome.tabs.create({ url: chrome.runtime.getURL(DASHBOARD_PATH) });
+  /**
+   * 開 Dashboard 分頁。message.hash 可選：內容腳本在網頁裡，不能自己開 chrome-extension:// 頁面
+   * （dashboard 不在 web_accessible_resources，也不該放進去），所以由這裡開。
+   * hash 只接受 consent 設定的兩個固定值，其他拒絕且不開分頁。
+   */
+  async function openDashboard(message) {
+    let hash = "";
+    if (message?.hash !== undefined) {
+      hash = root.SmartHighlightConsent.allowedSettingsHash(message.hash);
+      if (!hash) return { ok: false, code: "INVALID_SETTINGS_HASH", error: "不接受的設定位置。" };
+    }
+    await chrome.tabs.create({ url: chrome.runtime.getURL(DASHBOARD_PATH) + hash });
     return { ok: true };
   }
 

@@ -13,7 +13,7 @@ from smart_highlight.infrastructure.web.schemas import CardCollection
 
 OLLAMA_ENV = {
     "SMART_HIGHLIGHT_CARD_MODE": "ollama",
-    "OLLAMA_BASE_URL": "http://ollama.example:11434/api/",
+    "OLLAMA_BASE_URL": "http://localhost:11434/api/",
     "OLLAMA_MODEL": "test-model:latest",
 }
 
@@ -87,7 +87,7 @@ class TestAnalyzeApi(unittest.TestCase):
 
         chat.assert_called_once()
         outgoing = chat.call_args.args[0]
-        self.assertEqual(outgoing.full_url, "http://ollama.example:11434/api/chat")
+        self.assertEqual(outgoing.full_url, "http://localhost:11434/api/chat")
         self.assertEqual(outgoing.get_method(), "POST")
         self.assertEqual(outgoing.get_header("Content-type"), "application/json")
         chat_payload = json.loads(outgoing.data)

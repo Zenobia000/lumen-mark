@@ -1,6 +1,6 @@
 # 專案結構指南 - Smart Highlight
 
-> **版本:** v1.3 | **更新:** 2026-12-13 | **狀態:** 草稿（設計提案，尚無應用程式碼） | **負責人:** 待團隊指派
+> **版本:** v1.6 | **更新:** 2026-12-13 | **狀態:** 草稿（M1 骨架已建，MVP-STRUCT） | **負責人:** 待團隊指派
 >
 > **上游**：技術選型與元件切分見 [`05_architecture_and_design_document.md`](05_architecture_and_design_document.md)（§1.1 Container 清單、§1.1 Component「Flask API」、§1.2 限界上下文、§1.2.5 戰術設計、§1.3 分層）；決策見 [`adr/README.md`](adr/README.md)；驗收情境見 [`bdd/README.md`](bdd/README.md)。
 >
@@ -34,7 +34,7 @@
 lumen-mark/
 ├── .claude/                      # Claude Code harness（既有，不動）
 ├── VibeCoding_Workflow_Templates/# 文件模板（既有，不動）
-├── .github/workflows/            # CI — 待確認（05 §5.2）
+├── .github/workflows/            # CI — 待確認（05 §5.2）；目前只有 README
 ├── docs/                         # 專案文件（見「文件結構」）
 ├── extension/                    # C1/C2/C3：Chrome MV3 擴充功能（JavaScript）          M1
 ├── backend/                      # C6：Flask API（Python，展示期 localhost）              M1
@@ -59,7 +59,7 @@ lumen-mark/
 extension/
 ├── manifest.json                     # MV3 宣告：content script、service worker、Dashboard 頁、權限
 ├── package.json                      # 開發依賴與測試指令（Cytoscape.js 於 M3 加入）
-├── assets/icons/
+├── assets/icons/                     # 未建：manifest 尚未宣告圖示，需要時再建
 ├── src/
 │   ├── content/                      # C1 內容腳本：注入原文章頁                          M1
 │   │   ├── index.js                  # 進入點：監聽選取、掛載面板
@@ -78,7 +78,8 @@ extension/
 │   │   ├── main.js
 │   │   ├── snapshot-reader/          # B2/C2 快照回讀、跳回原句、複製出處                M1
 │   │   ├── scoped-qa/                # C1/C3 勾選來源、提問、追問、引文列表               M1
-│   │   ├── settings/                 # 後端位址等本機設定（承接 POC settings.js）         M1
+│   │   ├── settings.js               # 後端位址等本機設定（承接 POC，單檔留在 dashboard 根目錄） M1
+│   │   │                             #   拆成多檔（例如加入 R2 雲端同意開關）時再建 settings/
 │   │   ├── library/                  # D2 收藏庫：瀏覽、關鍵字搜尋、標籤篩選、管理         M2
 │   │   ├── research-workspace/       # D3 收藏＋勾選＋問答＋引文預覽同一畫面               M2
 │   │   ├── tags/                     # F1/F2 建議標籤確認、手動修正                        M2
@@ -95,7 +96,7 @@ extension/
 │       │   ├── preferences-store.js  # chrome.storage.local 閱讀偏好                       M2
 │       │   └── account-partition.js  # 依活動帳號分區（ADR-007，提議中）                  M2
 │       ├── api/                      # 與 Flask 的請求／回應形狀（對應後端 Pydantic schema）
-│       ├── a11y/                     # 焦點管理、可讀名稱（S4、D1）
+│       ├── a11y/                     # 焦點管理、可讀名稱（S4、D1）                        M2（S4-7、A-8）
 │       └── i18n/                     # 繁中文案；錯誤提示文案待 UX 確定
                                       # 測試不放這裡，見根目錄 tests/
 ```
@@ -127,7 +128,8 @@ backend/
 │   │   ├── scoped_qa/                # 選材問答：SelectionSession、QATurn、CitationRef、EvidenceSufficiency（C）
 │   │   ├── retrieval_index/          # 檢索索引：Chunk、EmbeddingVersion（S2）
 │   │   ├── model_gateway/            # 模型閘道：Budget、路由規則、備援條件（S1）
-│   │   ├── identity_consent/         # 帳號與同意：Account、ConsentRecord（S3；E1 於 M2）
+│   │   ├── identity_consent/         # 帳號與同意：Account、ConsentRecord（S3；E1 於 M2）    M2
+│   │   │                             #   M1 的雲端外送同意是請求欄位，檢查在 application/policies/（06 §1.2）
 │   │   ├── preference/               # 讀者偏好：ReadingMode（F3/F4）                    M2
 │   │   ├── knowledge_graph/          # 關係圖譜：Relation、Evidence（I）                  M3
 │   │   ├── authoring/                # 寫作與發布：Draft、PublishedVersion（J3）          M4
@@ -163,11 +165,11 @@ backend/
 │       │   └── gemini_provider.py    # W3
 │       ├── persistence/sqlite/
 │       │   ├── connection.py         # 每個查詢都必須帶活動帳號（ADR-007）
-│       │   ├── migrations/           # 表結構版本（05 §4.1 ER）
+│       │   ├── migrations/           # 表結構版本（05 §4.1 ER）；已建（README），W2 隨 /index 寫第一支
 │       │   ├── vector_repository.py  # 切段、向量（含嵌入版本）、段落定位
 │       │   └── relation_repository.py# 私人關係與證據                                     M3
 │       └── auth/                     # 帳號服務 adapter（Supabase Auth 候選，Q-004）       M2
-└── instance/                         # 本機 SQLite 檔與執行期資料 —— 不提交（.gitignore）
+└── instance/                         # 本機 SQLite 檔與執行期資料 —— 不提交（.gitignore）；執行期自動建立，不預建
                                       # 測試不放這裡，見根目錄 tests/
 ```
 
@@ -191,17 +193,17 @@ tests/
 │   └── scripts/                      # scripts/tools/ 的工具                                 ← POC tests/tools/
 ├── integration/                      # 跨元件，但外部服務用替身
 │   ├── backend/                      # Flask test client + 暫存 SQLite + mock provider        ← POC test_analyze_api、test_ask_api
-│   ├── extension/                    # background ↔ IndexedDB ↔ Dashboard（chrome 替身）
-│   └── scripts/
+│   ├── extension/                    # background ↔ IndexedDB ↔ Dashboard（chrome 替身）；已建，W2
+│   └── scripts/                      # 未建：M1 沒有跨元件的工具測試
 ├── e2e/                              # 使用者旅程；BDD 步驟定義也放這層（框架待確認）
-│   ├── backend/                      # docs/bdd/features/*.feature 的後端步驟
+│   ├── backend/                      # docs/bdd/features/*.feature 的後端步驟；已建，W3–W4（test.sh 尚未掃此層）
 │   ├── browser/                      # 瀏覽器串接頁 e2e.html／e2e.js＋替身 chrome_stub.js、background_mock.js ← POC tests/browser/
 │   ├── manual/                       # 手動 E2E：示範腳本對照與 SIT 案例（結果寫 docs/sit/results/） ← POC docs/sit/cases/
-│   └── scripts/                      # 展示機重裝重跑（W4）
+│   └── scripts/                      # 未建：展示機重裝重跑放 scripts/demo-machine/
 ├── fixtures/                         # 共用測試資料
 │   ├── snapshots/                    # 固定快照（保留授權 README）                           ← POC tests/fixtures/snapshots/
-│   ├── backend/                      # （預留）provider 錄製回應等後端共用資料；替身目前寫在各測試檔（例如 test_ask_api.py 的 FakeOllama）
-│   └── extension/                    # （預留）擴充功能共用測試資料；e2e 替身目前在 e2e/browser/，demo_data.js 在 extension/src/dashboard/
+│   ├── backend/                      # 已建：provider 錄製回應等後端共用資料（ADR-011：測試不打網路）；替身目前寫在各測試檔（例如 test_ask_api.py 的 FakeOllama）
+│   └── extension/                    # 未建：擴充功能共用測試資料；e2e 替身目前在 e2e/browser/，demo_data.js 在 extension/src/dashboard/
 └── __init__.py                       # 放 Python 測試的資料夾一路都是 package（子資料夾沒有 __init__.py，unittest 會略過）；沒有 conftest，框架是 unittest＋node --test
 ```
 
@@ -240,7 +242,7 @@ scripts/
 │   ├── fetch_wiki.py                 # 產生固定測試快照
 │   ├── wiki_snapshot_fields.py       # 上者的欄位定義
 │   └── serve.py                      # 本機靜態伺服器，開 tests/e2e/browser/ 串接頁（自動化改用 scripts/test-e2e.mjs）
-└── demo-machine/                     # W6 展示機重裝複驗步驟                               M3–W6
+└── demo-machine/                     # 展示機重裝複驗步驟；已建（README）                 W4（MVP）
 ```
 
 > 展示機是 Windows 還是其他系統待確認（05 §5.1.1），所以腳本先兩種副檔名都列。
@@ -262,7 +264,8 @@ docs/
     ├── README.md                         # 標籤約定、Feature↔US 對照、統計
     └── features/*.feature                # 情境本體；tests/e2e/ 的步驟定義指向這裡
 ├── 06_api_design_specification.md        # API 契約說明（欄位以 backend/.../schemas/ 為準）
-└── integration/                          # 外部來源（POC 等）的盤點與對照
+├── integration/                          # 外部來源（POC 等）的盤點與對照
+└── lessons-learned/                      # 除錯經驗庫：<類別>-<序號>-<主題>.md，索引 README.md；每份附「給 AI 的處理步驟」
 ```
 
 > 模板資料夾 `VibeCoding_Workflow_Templates/` 裡的編號沿用到 `docs/`（02、05、08…）；ADR 與 BDD 因為是一檔多份，改用資料夾。
@@ -315,7 +318,7 @@ extension/dist/
 | :--- | :--- | :--- |
 | 背景 service worker 是否採用、職責切分 | `extension/src/background/` | 05 §1.1 C3（TO-BE 假設） |
 | 擴充功能是否用 bundler | `extension/package.json`、`extension/dist/` | 本文件新增，未有 Q-ID |
-| BDD 執行框架（例如 pytest-bdd） | `tests/e2e/` | 本文件新增，未有 Q-ID |
+| BDD 執行框架待定；若選 pytest 系需另開 ADR（現行測試只用 unittest＋`node --test`） | `tests/e2e/` | 本文件新增，未有 Q-ID |
 | 快取位置與技術 | 可能新增 `infrastructure/cache/` | Q-004 |
 | SQLite 向量檢索方式 | `persistence/sqlite/vector_repository.py` | 05 §1.4 |
 | 帳號服務 | `infrastructure/auth/` | Q-004、ADR-007（提議中） |
@@ -340,3 +343,6 @@ extension/dist/
 | v1.1 | 2026-12-13 | 承接 POC 842b0df：測試移到根目錄 `tests/{unit,integration,e2e,fixtures}`、各層再分 backend／extension／scripts（使用者要求）；新增 `scripts/tools/`；`cards-panel/` 先承接 `mascots.js`；新增 `dashboard/settings/`；文件結構補 06 與 `integration/` |
 | v1.3 | 2026-12-13 | 測試結構改成符合現況（QA-Q6）：拿掉 `conftest.py`／pytest 的寫法，改寫成 unittest＋`node --test`、Python 測試資料夾的 `__init__.py`、統一入口 `scripts/test.*`；`fixtures/backend/` 標為預留 |
 | v1.2 | 2026-12-13 | 測試結構的 e2e 路徑對齊實際目錄（R2-QA）：`e2e/extension/` → `e2e/browser/`（替身 `chrome_stub.js`、`background_mock.js` 一起放這裡）；新增 `e2e/manual/`（POC `docs/sit/cases/`）；`serve.py` 說明改指 `tests/e2e/browser/` |
+| v1.4 | 2026-12-13 | 待確認表的 BDD 執行框架列不再舉 pytest-bdd 為例：框架待定，選 pytest 系要另開 ADR（不引入新依賴） |
+| v1.5 | 2026-12-13 | MVP-STRUCT：建出 M1 目錄（各附 README）：`persistence/sqlite/migrations/`、`tests/integration/extension/`、`tests/e2e/backend/`、`tests/fixtures/backend/`、`scripts/demo-machine/`、`.github/workflows/`。不建：`assets/icons/`、`shared/a11y/`、`domain/identity_consent/`（M2）、`instance/`（執行期建立）、`tests/integration/scripts/`、`tests/e2e/scripts/`、`tests/fixtures/extension/`；`settings.js` 留在 dashboard 根目錄。樹狀圖逐項標註已建／未建 |
+| v1.6 | 2026-12-13 | 文件結構補 `lessons-learned/`（R3 除錯經驗庫，檔名依情境分類 connectivity／config／extension／provider） |

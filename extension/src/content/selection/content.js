@@ -336,6 +336,31 @@
 
       }
 
+      if (result && !result.ok && result.state === "blocked") {
+
+        currentKnowledge = null;
+
+        mascots.blocked({
+          title: result.title,
+          message: result.message,
+          // 網頁裡不能放 chrome-extension:// 連結（會被 Chrome 擋）；改成按鈕，請 background 開分頁
+          link: result.needsSettings
+            ? {
+                text: "前往設定開啟（在新分頁開啟）",
+                onClick: function () {
+                  chrome.runtime.sendMessage({
+                    type: window.SmartHighlightContract.MESSAGES.OPEN_DASHBOARD,
+                    hash: result.settingsHash
+                  });
+                }
+              }
+            : null
+        });
+
+        return;
+
+      }
+
       if (!result || !result.ok) {
 
         currentKnowledge = null;

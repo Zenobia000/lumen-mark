@@ -70,7 +70,7 @@ class TestAskApi(unittest.TestCase):
         self.cache_path = Path(tmp.name) / "embeddings.sqlite"
         env = patch.dict("os.environ", {
             "RAG_EMBED_CACHE": str(self.cache_path),
-            "OLLAMA_BASE_URL": "http://ollama.example:11434/api/",
+            "OLLAMA_BASE_URL": "http://localhost:11434/api/",
             "OLLAMA_EMBED_MODEL": "embed-test",
             "OLLAMA_RAG_MODEL": "chat-test",
             "OLLAMA_NUM_GPU": "",
@@ -175,7 +175,7 @@ class TestAskApi(unittest.TestCase):
         self.assertIn("[1]", user_message)
         self.assertIn("[2]", user_message)
         self.assertIn("問題：要賠款多少？", user_message)
-        self.assertEqual(fake.requests[0][0], "http://ollama.example:11434/api/embed")
+        self.assertEqual(fake.requests[0][0], "http://localhost:11434/api/embed")
 
     def test_reuses_cached_paragraph_vectors(self):
         fake = FakeOllama()
@@ -201,7 +201,7 @@ class TestAskApi(unittest.TestCase):
         finally:
             conn.close()
         self.assertEqual(len(rows), 4)   # 只存 4 片，問題的向量不存
-        self.assertEqual(set(rows), {("embed-test", 6)})
+        self.assertEqual(set(rows), {("ollama:embed-test", 6)})   # 快取鍵＝provider:嵌入模型（約束 5）
 
     def test_cache_is_per_embedding_model(self):
         fake = FakeOllama()

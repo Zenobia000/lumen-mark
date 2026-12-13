@@ -220,3 +220,13 @@ input[type="search"] { width: min(300px, 100%); }
   .filters__list { display: flex; overflow-x: auto; }
   .filter { flex: 0 0 auto; max-width: 220px; border-color: var(--border); }
 }
+
+/* 雲端外送同意（設定視窗）與 blocked 提示 */
+.api-dialog .consent { margin: 0 0 16px; padding: 8px 12px; border: 1px solid currentColor; border-radius: 6px; }
+.api-dialog .consent legend { padding: 0 6px; font-weight: 600; }
+.consent__item { margin: 0 0 8px; }
+.consent__item .summary { margin: 2px 0 0 24px; }
+.consent__state { margin-left: 8px; font-weight: 600; }
+.api-dialog [role="alert"]:empty { display: none; }
+.link-button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.link-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

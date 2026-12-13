@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | [w1-05-smoke-tests.md](w1-05-smoke-tests.md) | 反白三卡、收藏、API 中斷、去重、重開 Chrome | 步 1、2、4，以及 API 中斷 |
 | [w1-10-selected-source-qa.md](w1-10-selected-source-qa.md) | 選材問答、引文回查、換選材後證據不足 | 步 3、5、6、8，步 7 的一部分 |
+| [r3-cloud-smoke.md](r3-cloud-smoke.md) | 真金鑰雲端 SIT：同意開關、三種 403 擋下、OpenAI 三卡與問答（需先確認預算） | 步 1–8 走雲端 provider |
 
 示範腳本 8 步本身見 [MVP 總覽](../../../docs/srs/mvp/README.md)「驗收」一節；每步對應哪個 BDD 情境、哪些已經有自動化測試，見 07 §7.2 的表。
 

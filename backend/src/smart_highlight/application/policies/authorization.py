@@ -7,8 +7,10 @@
 被拒時回 403 NOT_AUTHORIZED，外呼必須是 0 次。
 """
 
+import ipaddress
 import os
 from typing import Iterable
+from urllib.parse import urlparse
 
 from smart_highlight.core.errors import ServiceError
 
@@ -37,17 +39,47 @@ class NotAuthorizedError(ServiceError):
         return fields
 
 
-def is_cloud_provider(provider: str) -> bool:
-    return provider.strip().lower() not in LOCAL_PROVIDERS
+def is_loopback_endpoint(url: str) -> bool:
+    """localhost、127.0.0.0/8、::1 才算本機；解析不了的一律不算（fail-closed）。
+
+    不同解析器對 `\\`、`@`、空白的看法不一致（例如 `http://evil.example\\@127.0.0.1`：urlparse 說主機是
+    127.0.0.1，實際連線卻會查 evil.example\\@127.0.0.1）。所以含反斜線、空白、控制字元，
+    或 netloc 帶 `@`（userinfo）的位址一律不算本機。
+    """
+    if any(ch == "\\" or ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in url):
+        return False
+    try:
+        parsed = urlparse(url)
+        if "@" in parsed.netloc:
+            return False
+        host = (parsed.hostname or "").rstrip(".").lower()
+    except ValueError:
+        return False
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def is_cloud_provider(provider: str, endpoint: str | None = None) -> bool:
+    """endpoint：provider 實際要連的位址。ollama 的位址若不在本機，資料就離開這台機器，視同雲端（O-1）。"""
+    name = provider.strip().lower()
+    if name not in LOCAL_PROVIDERS:
+        return True
+    if name == "ollama" and endpoint is not None:
+        return not is_loopback_endpoint(endpoint)
+    return False
 
 
 def cloud_enabled() -> bool:
     return os.getenv("SMART_HIGHLIGHT_CLOUD_ENABLED", "off").strip().lower() == "on"
 
 
-def require_egress_allowed(provider: str, purposes: Iterable[str], consent) -> None:
+def require_egress_allowed(provider: str, purposes: Iterable[str], consent, endpoint: str | None = None) -> None:
     """provider 解析之後、外呼之前呼叫。consent 是請求的 consent 物件（有 cloud_inference／cloud_embedding）。"""
-    if not is_cloud_provider(provider):
+    if not is_cloud_provider(provider, endpoint):
         return
     if not cloud_enabled():
         raise NotAuthorizedError(BACKEND_CLOUD_DISABLED)
@@ -63,10 +95,10 @@ def require_sources_in_selection(snapshots) -> None:
         raise ServiceError(400, "INVALID_SNAPSHOTS", "選取的文章不可重複（snapshot_id 重複）。")
 
 
-def authorize_analyze(provider: str, consent) -> None:
-    require_egress_allowed(provider, (CLOUD_INFERENCE,), consent)
+def authorize_analyze(provider: str, consent, endpoint: str | None = None) -> None:
+    require_egress_allowed(provider, (CLOUD_INFERENCE,), consent, endpoint)
 
 
-def authorize_ask(provider: str, snapshots, consent) -> None:
+def authorize_ask(provider: str, snapshots, consent, endpoint: str | None = None) -> None:
     require_sources_in_selection(snapshots)
-    require_egress_allowed(provider, (CLOUD_EMBEDDING, CLOUD_INFERENCE), consent)
+    require_egress_allowed(provider, (CLOUD_EMBEDDING, CLOUD_INFERENCE), consent, endpoint)

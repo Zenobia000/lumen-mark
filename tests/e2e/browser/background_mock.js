@@ -21,6 +21,7 @@ self.SmartHighlightAnalyze = async (payload) => mockAnalyze(payload);
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type !== "SMART_HIGHLIGHT_ANALYZE") return false;
+  if (self.__useRealAnalyzeClient) return false;   // 讓真的 api-client.js 回應（403 測試用）
   sendResponse(mockAnalyze(message.payload));
   return false;
 });

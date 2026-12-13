@@ -11,6 +11,7 @@
   "use strict";
 
   const config = root.SmartHighlightApiConfig;
+  const consent = root.SmartHighlightConsent;
   const { el } = root.DashboardDom;
 
   const TOP_K = 4;
@@ -131,7 +132,7 @@
       response = await fetch(`${baseUrl}/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(await consent.withConsent(payload)),
         signal: controller.signal
       });
     } catch (error) {
@@ -148,8 +149,27 @@
     } catch {
       throw new Error(`問答服務回應異常（HTTP ${response.status}）。API 可能是舊版，請更新 W1-01。`);
     }
+    if (response.status === 403 && data.code === "NOT_AUTHORIZED") {
+      const denied = consent.describeNotAuthorized(data);
+      console.warn("NOT_AUTHORIZED", data.reason, data.purpose, data.error);   // 後端字串只給除錯
+      throw Object.assign(new Error(denied.message), { denied });
+    }
     if (!response.ok) throw new Error(data.error || `問答服務回傳 HTTP ${response.status}`);
     return data;
+  }
+
+  /** 403 NOT_AUTHORIZED：blocked 狀態。中性樣式、沒有重試鈕、焦點不動；只在需要同意時附「前往設定開啟」。 */
+  function showBlocked(denied) {
+    ui.status.textContent = `${denied.title}。${denied.message}`;
+    ui.result.hidden = true;
+    if (!denied.needsSettings) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "link-button";
+    button.textContent = root.SmartHighlightI18n.t("blocked.consent.action");
+    button.addEventListener("click", () => window.dispatchEvent(new CustomEvent("smart-highlight:open-settings",
+      { detail: { purpose: denied.purpose, from: button } })));
+    ui.status.append(" ", button);
   }
 
   async function ask(event) {
@@ -173,7 +193,11 @@
       ui.status.textContent = "";
       renderResult(data);
     } catch (error) {
-      ui.status.textContent = `✗ ${error.message}`;
+      if (error.denied) {
+        showBlocked(error.denied);
+      } else {
+        ui.status.textContent = `✗ ${error.message}`;
+      }
     } finally {
       clearInterval(ticker);
       state.busy = false;
