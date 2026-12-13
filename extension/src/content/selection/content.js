@@ -336,6 +336,25 @@
 
       }
 
+      if (result && !result.ok && result.state === "blocked") {
+
+        currentKnowledge = null;
+
+        mascots.blocked({
+          title: result.title,
+          message: result.message,
+          link: result.needsSettings
+            ? {
+                href: chrome.runtime.getURL("src/dashboard/index.html" + result.settingsHash),
+                text: "前往設定開啟（在新分頁開啟）"
+              }
+            : null
+        });
+
+        return;
+
+      }
+
       if (!result || !result.ok) {
 
         currentKnowledge = null;

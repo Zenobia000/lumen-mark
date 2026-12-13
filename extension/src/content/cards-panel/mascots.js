@@ -1008,6 +1008,31 @@ window.SmartHighlightMascots = function(shadowRoot){
 
   }
 
+  /**
+   * 403 NOT_AUTHORIZED 的 blocked 狀態（不是「分析失敗」）：三張卡都換成提示，不放重試鈕。
+   * info: { title, message, link?: { href, text } }。收藏鈕維持可按（B-2），所以不呼叫 resetCollection()。
+   */
+  function blocked(info){
+
+    showCardMessage(info.title,info.message);
+
+    if(info.link){
+
+      js.forEach(function(d){
+
+        var a=d.querySelector('.card .row a');
+        a.href=info.link.href;
+        a.target='_blank';
+        a.rel='noopener';
+        a.textContent=info.link.text;
+        a.hidden=false;
+
+      });
+
+    }
+
+  }
+
   function hide(){
 
     close();
@@ -1020,6 +1045,7 @@ window.SmartHighlightMascots = function(shadowRoot){
     show: show,
     update: update,
     error: error,
+    blocked: blocked,
     hide: hide,
     setSaveHandler: setSaveHandler
   };

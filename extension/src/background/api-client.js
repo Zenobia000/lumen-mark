@@ -25,7 +25,7 @@
       response = await fetch(`${baseUrl}/analyze`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(await root.SmartHighlightConsent.withConsent(payload))
       });
     } catch (error) {
       return {
@@ -38,9 +38,13 @@
 
     try {
       const data = await response.json();
-      return response.ok
-        ? { ok: true, data }
-        : { ok: false, code: "API_ERROR", error: data.error || "API 回傳錯誤" };
+      if (response.ok) return { ok: true, data };
+      if (response.status === 403 && data.code === "NOT_AUTHORIZED") {
+        console.warn("NOT_AUTHORIZED", data.reason, data.purpose, data.error); // 後端字串只給除錯，畫面用文案表
+        const denied = root.SmartHighlightConsent.describeNotAuthorized(data);
+        return { ok: false, code: "NOT_AUTHORIZED", error: `${denied.title}：${denied.message}`, ...denied };
+      }
+      return { ok: false, code: "API_ERROR", error: data.error || "API 回傳錯誤" };
     } catch (error) {
       return { ok: false, code: "RESPONSE_ERROR", error: "分析服務回應異常。", detail: error.message };
     }
