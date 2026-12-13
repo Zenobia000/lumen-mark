@@ -8,6 +8,7 @@
 | `.claude/hooks/guard-git.sh`、`guard-secrets.sh`、`test-guard-*.sh` | agent-skills-starter 的 `.claude/hooks/` 與 `setup-skills/hooks/` |
 | `.githooks/pre-commit`、`.githooks/pre-push` | agent-skills-starter 的 `.githooks/` |
 | `scripts/check.sh`、`scripts/check-skill-map.sh`、`scripts/test-check-skill-map.sh` | agent-skills-starter 的 `scripts/` |
+| `.claude/skills/sunnydata-to-tickets/` | [mattpocock/skills](https://github.com/mattpocock/skills) 的 `skills/engineering/to-tickets`，commit `255351f`（2026-12-13 擷取），直接引入；授權聲明見下方「mattpocock/skills」節 |
 
 取自 [Zenobia000/agent-skills-starter](https://github.com/Zenobia000/agent-skills-starter) commit `11dce48`（2026-12-12 擷取）。已修改：改名 `sunnydata-*`、正文改繁體中文並改接本專案的 skill 與規則、guard 解析改為 jq→Python 退路、放行 `reset --hard backup/*`、`check-skill-map.sh` 支援無斜線的路由寫法。完整修改說明見 `.claude/skills/INDEX.md` 的「已引入的外部來源」。
 
@@ -107,7 +108,7 @@
 
 ## mattpocock/skills（luca-skills 的上游）
 
-luca-skills 中部分技能文字改寫自 [mattpocock/skills](https://github.com/mattpocock/skills)，
+luca-skills 中部分技能文字，以及本 repo 的 `.claude/skills/sunnydata-to-tickets/`，改寫自 [mattpocock/skills](https://github.com/mattpocock/skills)，
 依 MIT License 使用。此聲明隨副本一併保留：
 
     MIT License
