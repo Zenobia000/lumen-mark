@@ -26,3 +26,13 @@ Thumbs.db
 tmp/
 *.tmp
 *.bak
+
+# Smart Highlight 本機私人資料（DS2）與量測輸出
+backend/instance/
+*.sqlite
+*.sqlite3
+eval/reports/
+# 擴充功能打包輸出（若採 bundler）
+extension/dist/
+# 本機快取（嵌入快取等）
+.cache/
