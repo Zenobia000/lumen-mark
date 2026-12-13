@@ -1,6 +1,6 @@
 # 專案結構指南 - Smart Highlight
 
-> **版本:** v1.5 | **更新:** 2026-12-13 | **狀態:** 草稿（M1 骨架已建，MVP-STRUCT） | **負責人:** 待團隊指派
+> **版本:** v1.6 | **更新:** 2026-12-13 | **狀態:** 草稿（M1 骨架已建，MVP-STRUCT） | **負責人:** 待團隊指派
 >
 > **上游**：技術選型與元件切分見 [`05_architecture_and_design_document.md`](05_architecture_and_design_document.md)（§1.1 Container 清單、§1.1 Component「Flask API」、§1.2 限界上下文、§1.2.5 戰術設計、§1.3 分層）；決策見 [`adr/README.md`](adr/README.md)；驗收情境見 [`bdd/README.md`](bdd/README.md)。
 >
@@ -264,7 +264,8 @@ docs/
     ├── README.md                         # 標籤約定、Feature↔US 對照、統計
     └── features/*.feature                # 情境本體；tests/e2e/ 的步驟定義指向這裡
 ├── 06_api_design_specification.md        # API 契約說明（欄位以 backend/.../schemas/ 為準）
-└── integration/                          # 外部來源（POC 等）的盤點與對照
+├── integration/                          # 外部來源（POC 等）的盤點與對照
+└── lessons-learned/                      # 除錯經驗庫：<類別>-<序號>-<主題>.md，索引 README.md；每份附「給 AI 的處理步驟」
 ```
 
 > 模板資料夾 `VibeCoding_Workflow_Templates/` 裡的編號沿用到 `docs/`（02、05、08…）；ADR 與 BDD 因為是一檔多份，改用資料夾。
@@ -344,3 +345,4 @@ extension/dist/
 | v1.2 | 2026-12-13 | 測試結構的 e2e 路徑對齊實際目錄（R2-QA）：`e2e/extension/` → `e2e/browser/`（替身 `chrome_stub.js`、`background_mock.js` 一起放這裡）；新增 `e2e/manual/`（POC `docs/sit/cases/`）；`serve.py` 說明改指 `tests/e2e/browser/` |
 | v1.4 | 2026-12-13 | 待確認表的 BDD 執行框架列不再舉 pytest-bdd 為例：框架待定，選 pytest 系要另開 ADR（不引入新依賴） |
 | v1.5 | 2026-12-13 | MVP-STRUCT：建出 M1 目錄（各附 README）：`persistence/sqlite/migrations/`、`tests/integration/extension/`、`tests/e2e/backend/`、`tests/fixtures/backend/`、`scripts/demo-machine/`、`.github/workflows/`。不建：`assets/icons/`、`shared/a11y/`、`domain/identity_consent/`（M2）、`instance/`（執行期建立）、`tests/integration/scripts/`、`tests/e2e/scripts/`、`tests/fixtures/extension/`；`settings.js` 留在 dashboard 根目錄。樹狀圖逐項標註已建／未建 |
+| v1.6 | 2026-12-13 | 文件結構補 `lessons-learned/`（R3 除錯經驗庫，檔名依情境分類 connectivity／config／extension／provider） |
