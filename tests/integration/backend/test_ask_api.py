@@ -201,7 +201,7 @@ class TestAskApi(unittest.TestCase):
         finally:
             conn.close()
         self.assertEqual(len(rows), 4)   # 只存 4 片，問題的向量不存
-        self.assertEqual(set(rows), {("embed-test", 6)})
+        self.assertEqual(set(rows), {("ollama:embed-test", 6)})   # 快取鍵＝provider:嵌入模型（約束 5）
 
     def test_cache_is_per_embedding_model(self):
         fake = FakeOllama()
