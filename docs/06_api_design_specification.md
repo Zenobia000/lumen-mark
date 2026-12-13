@@ -18,7 +18,7 @@
 | 格式 | `Content-Type: application/json`；UTF-8；`ensure_ascii=False` | AS-IS |
 | 金鑰 | 只在後端設定載入；任何請求與回應都不含金鑰 | AS-IS（POC 無金鑰）／TO-BE（雲端 provider） |
 | 帳號 | 每個請求的帳號由後端決定；MVP 固定 `account_id="local"`，**不接受前端傳入** | TO-BE（G-8） |
-| 授權 | 呼叫任何 provider（生成、嵌入）前先過 `application/policies/authorization.py`；未授權回 `NOT_AUTHORIZED`，外呼 0 次 | TO-BE（G-1） |
+| 授權 | 呼叫雲端 provider（生成、嵌入）前先過 `application/policies/authorization.py`；未授權回 `NOT_AUTHORIZED`，外呼 0 次。規則見 §1.2 | TO-BE（G-1） |
 | 請求額外欄位 | `extra="forbid"`，未知欄位 → `400 INVALID_REQUEST` | AS-IS |
 | 量測 | 每個請求回 `request_id`，並寫一筆量測紀錄（S4） | TO-BE（G-7） |
 
@@ -33,7 +33,7 @@
 | 400 | `INVALID_JSON`／`INVALID_REQUEST` | 無法解析／欄位錯誤 | false | AS-IS |
 | 400 | `INVALID_SELECTION` | `selected_text` 缺少、空白、超長 | false | AS-IS |
 | 400 | `INVALID_QUESTION`／`INVALID_SNAPSHOTS`／`NO_PARAGRAPHS` | 問答輸入錯誤 | false | AS-IS |
-| 403 | `NOT_AUTHORIZED` | 授權開關關閉 | false | TO-BE |
+| 403 | `NOT_AUTHORIZED` | 雲端外送未獲同意；附 `reason`（必有）與 `purpose`（`reason=CONSENT_REQUIRED` 時才有），見 §1.2 | false | TO-BE |
 | 409 | `INDEX_NOT_READY` | 選材全部未索引 | true | TO-BE |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | 非 JSON | false | AS-IS |
 | 500 | `CONFIG_ERROR` | 模式、provider 或切段設定無效（取代 POC `INVALID_CARD_MODE`、`OLLAMA_CONFIG_ERROR`、`RAG_CONFIG_ERROR`） | false | TO-BE |
@@ -43,6 +43,44 @@
 | 504 | `PROVIDER_TIMEOUT` | 逾時（值待 Q-002） | true | TO-BE |
 
 > 錯誤碼改名理由：provider 名稱不應進契約（ADR-004 防腐層）。POC 測試裡的 `OLLAMA_*` 斷言要一併改。
+
+
+### 1.2 雲端外送同意（S3、BLK-2；PM 2026-12-13 定案）
+
+兩道開關**取交集**，任一關閉即拒絕。provider 為 `mock` 或 `ollama`（[ADR-010](adr/ADR-010-local-models-as-dev-only-provider.md)）時不算外送，不檢查同意；**其他任何 provider 名稱一律視為雲端（fail-closed）**。
+
+> 實作：`application/policies/authorization.py` 的 `require_egress_allowed`；`consent` 模型在 `infrastructure/web/schemas/`（工程開發 bcde72a，2026-12-13 逐字對齊）。目前已接 `/ask`；`/analyze` 檢查 `cloud_inference`；`/index` 尚未建立（G-2），上線時呼叫同一函式。
+
+| 開關 | 位置 | 值 | 誰決定 |
+| --- | --- | --- | --- |
+| 後端總開關 | 環境變數 `SMART_HIGHLIGHT_CLOUD_ENABLED` | `on`／`off`，**預設 `off`** | 展示機與金鑰持有者 |
+| 當次同意 | 請求 body `consent` | `{"cloud_inference": bool, "cloud_embedding": bool}`，兩者**預設 `false`**；`extra="forbid"` | 讀者（真相源：擴充功能設定，存 `chrome.storage.local`，每次請求帶上） |
+
+```json
+{"consent": {"cloud_inference": true, "cloud_embedding": false}}
+```
+
+| 端點 | 檢查的用途 |
+| --- | --- |
+| `POST /analyze` | `cloud_inference` |
+| `POST /index` | `cloud_embedding` |
+| `POST /ask` | `cloud_embedding`（查詢嵌入）**且** `cloud_inference`（生成） |
+
+- **順序**：驗證請求 → 解析 provider → 同意檢查 → 外呼。檢查在任何推論、嵌入、檢索之前（根目錄 CLAUDE.md 約束 1）。
+- **拒絕**：`403`、`code=NOT_AUTHORIZED`、`retryable=false`，外呼 0 次（MVP-10、MVP-17）。
+
+| `reason` | 情境 | `purpose` |
+| --- | --- | --- |
+| `BACKEND_CLOUD_DISABLED` | 後端總開關為 `off` | 不附 |
+| `CONSENT_REQUIRED` | 當次同意缺少或為 `false` | `cloud_inference` 或 `cloud_embedding`（`/ask` 兩者皆缺時回 `cloud_embedding`，因為它先執行） |
+
+```json
+{"status": "error", "code": "NOT_AUTHORIZED", "reason": "CONSENT_REQUIRED", "purpose": "cloud_embedding",
+ "error": "尚未同意將段落送往雲端建立索引，請到設定開啟。", "retryable": false, "request_id": "…"}
+```
+
+- **來源範圍**（MVP）：不另設勾選清單欄位。過渡期 `snapshots[]` 即當輪勾選，只驗非空、1–20 篇、`snapshot_id` 不重複（重複 → `400 INVALID_SNAPSHOTS`）；改為 `selection[]` 後驗 `selection ⊆ 當輪帳號已索引快照`，不在範圍者列入 `round_sources.unavailable`，不當錯誤。
+- **M2 演進**：分用途欄位對應 SRS-S S3-6（授權分用途、拒絕／撤回生效），屆時同意真相源可能移到帳號設定，欄位形狀不變。
 
 ---
 
@@ -123,7 +161,7 @@ POC 無此端點（缺口 G-2）。
 
 - `index_status` ∈ `not_authorized`／`processing`／`indexed`／`failed`，與 DS1 快照的 `index_status` 一致（MVP-09）。
 - 冪等：同 `(account_id, snapshot_id, chunker_version, embed_model_version)` 重送不產生重複向量。
-- 授權關閉 → `403 NOT_AUTHORIZED`，嵌入外呼 0 次，收藏不受影響（MVP-10）。
+- 未獲 `cloud_embedding` 同意 → `403 NOT_AUTHORIZED`，嵌入外呼 0 次；DS1 `index_status` 記為 `not_authorized`，收藏不受影響（MVP-10，§1.2）。
 - 只送允許處理的段落；卡片與其他收藏不得出現在請求中（MVP-17）。
 
 ---
@@ -219,3 +257,4 @@ DS2 索引鍵（TO-BE，衝突 #3）：`chunk(account_id, snapshot_id, chunk_id,
 | --- | --- | --- |
 | v0.1 | 2026-12-13 | 初版：以 POC api.md、snapshot-contract.md 為底，標 AS-IS／TO-BE／過渡 |
 | v0.2 | 2026-12-13 | 接上 ADR-009／010；/analyze 形狀、/ask selection、localhost 改為 PM 定案 |
+| v0.3 | 2026-12-13 | §1.2 雲端外送同意：`SMART_HIGHLIGHT_CLOUD_ENABLED`＋`consent{cloud_inference,cloud_embedding}`、`NOT_AUTHORIZED` 的 `reason`／`purpose`（R2-ARCH） |
