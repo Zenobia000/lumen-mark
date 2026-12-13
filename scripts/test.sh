@@ -6,13 +6,18 @@
 #   scripts/test.sh                        # all layers, all targets
 #   scripts/test.sh --layer unit           # only tests/unit/*
 #   scripts/test.sh --layer integration --target backend
+#   scripts/test.sh --layer e2e            # browser page in headless Chrome (scripts/test-e2e.mjs)
 #   scripts/test.sh --strict               # a suite with no tests counts as FAIL (use in CI)
+#
+# "all" means unit + integration. e2e runs only when asked: it needs Chrome and a downloaded fixture,
+# and reports SKIP with download instructions when they are missing (FAIL under --strict).
 #
 # Each folder tests/<layer>/<target>/ may hold two kinds of suites:
 #   test_*.py  -> python -m unittest discover   (PYTHONPATH=backend/src)
 #   *.test.js  -> node --test                   (built-in runner, Node 18+)
 #
-# Exit codes: 0 all suites passed (or skipped), 1 any suite failed, 2 usage / environment error.
+# Exit codes: 0 all suites passed (or skipped), 1 any suite failed, 2 usage / environment error
+#             (also: --layer e2e asked for but Chrome / fixture missing -> "RESULT: NOT RUN").
 # Output is ASCII-only on purpose: this script also runs in Windows consoles (cp950).
 
 set -uo pipefail
@@ -31,7 +36,7 @@ while [ $# -gt 0 ]; do
     *) echo "unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
 done
-case "$layer"  in unit|integration|all) ;; *) echo "--layer must be unit, integration or all" >&2; exit 2 ;; esac
+case "$layer"  in unit|integration|e2e|all) ;; *) echo "--layer must be unit, integration, e2e or all" >&2; exit 2 ;; esac
 case "$target" in backend|extension|scripts|all) ;; *) echo "--target must be backend, extension, scripts or all" >&2; exit 2 ;; esac
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "not inside a git checkout" >&2; exit 2; }
@@ -128,6 +133,36 @@ run_node() {  # <dir> <suite name>
   elif [ "$status" -eq 0 ]; then record "$name" PASS "$detail"
   else record "$name" FAIL "$detail exit=$status"; fi
 }
+
+run_e2e() {  # browser e2e through scripts/test-e2e.mjs (exit 0 pass, 1 fail, 3 prerequisite missing)
+  local name="e2e/browser (chrome)" log="$tmp/e2e.log" status checks pass fail
+  if ! command -v "$node_bin" >/dev/null 2>&1; then record "$name" FAIL "node not found"; return; fi
+  echo
+  echo "-- $name: node scripts/test-e2e.mjs"
+  "$node_bin" scripts/test-e2e.mjs 2>&1 | tee "$log"
+  status=${PIPESTATUS[0]}
+  checks=$(sed -n 's/^summary: checks=\([0-9]*\) pass=\([0-9]*\) fail=\([0-9]*\).*/\1/p' "$log" | tail -1)
+  pass=$(sed -n 's/^summary: checks=\([0-9]*\) pass=\([0-9]*\) fail=\([0-9]*\).*/\2/p' "$log" | tail -1)
+  fail=$(sed -n 's/^summary: checks=\([0-9]*\) pass=\([0-9]*\) fail=\([0-9]*\).*/\3/p' "$log" | tail -1)
+  local detail="ran=${checks:-?} pass=${pass:-?} fail=${fail:-?}"
+  if [ "$status" -eq 0 ]; then record "$name" PASS "$detail"
+  elif [ "$status" -eq 3 ]; then
+    if [ $strict -eq 1 ]; then record "$name" FAIL "prerequisite missing (strict), see above"
+    else record "$name" SKIP "prerequisite missing, see above"; e2e_not_run=1; fi
+  else record "$name" FAIL "$detail exit=$status"; fi
+}
+
+if [ "$layer" = e2e ]; then
+  e2e_not_run=0
+  run_e2e
+  echo
+  echo "== summary"
+  printf '   %s\n' "${summary[@]}"
+  # Asked for e2e and nothing ran: not a pass. Exit 2 = environment, with the download hint above.
+  if [ $e2e_not_run -eq 1 ]; then echo "== RESULT: NOT RUN"; exit 2; fi
+  if [ $failed -eq 0 ]; then echo "== RESULT: PASS"; else echo "== RESULT: FAIL"; fi
+  exit $failed
+fi
 
 layers=(unit integration); [ "$layer" != all ] && layers=("$layer")
 targets=(backend extension scripts); [ "$target" != all ] && targets=("$target")

@@ -6,13 +6,18 @@ Usage (from anywhere inside the checkout):
   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -Layer unit
   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -Layer integration -Target backend
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -Layer e2e   # headless Chrome
+
+"all" means unit + integration. e2e runs only when asked: it needs Chrome and a downloaded fixture,
+and reports SKIP with download instructions when they are missing (FAIL under -Strict).
   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -Strict   # empty suite = FAIL (CI)
 
 Each folder tests/<layer>/<target>/ may hold two kinds of suites:
   test_*.py  -> python -m unittest discover   (PYTHONPATH=backend/src)
   *.test.js  -> node --test                   (built-in runner, Node 18+)
 
-Exit codes: 0 all suites passed (or skipped), 1 any suite failed, 2 usage / environment error.
+Exit codes: 0 all suites passed (or skipped), 1 any suite failed, 2 usage / environment error
+            (also: -Layer e2e asked for but Chrome / fixture missing -> "RESULT: NOT RUN").
 Written for Windows PowerShell 5.1: no ?: / ?? / && operators; ASCII-only so it parses without a BOM.
 #>
 [CmdletBinding()]
@@ -23,7 +28,7 @@ param(
 )
 
 # Validated by hand (not ValidateSet) so a bad value exits 2 like test.sh, not 1 from the binder.
-if (@('unit', 'integration', 'all') -notcontains $Layer) { Write-Host '-Layer must be unit, integration or all'; exit 2 }
+if (@('unit', 'integration', 'e2e', 'all') -notcontains $Layer) { Write-Host '-Layer must be unit, integration, e2e or all'; exit 2 }
 if (@('backend', 'extension', 'scripts', 'all') -notcontains $Target) { Write-Host '-Target must be backend, extension, scripts or all'; exit 2 }
 
 # Native tools write progress to stderr; with 'Stop' PowerShell 5.1 would turn that into exceptions.
@@ -157,7 +162,28 @@ function Invoke-NodeSuite([string] $dir, [string] $name) {
   else { Add-Result $name 'FAIL' "$detail exit=$($r.Code)" }
 }
 
+# Browser e2e through scripts/test-e2e.mjs (exit 0 pass, 1 fail, 3 prerequisite missing).
+function Invoke-E2eSuite {
+  $name = 'e2e/browser (chrome)'
+  if (-not $hasNode) { Add-Result $name 'FAIL' 'node not found'; return }
+  Write-Host ''
+  Write-Host "-- ${name}: node scripts/test-e2e.mjs"
+  $r = Invoke-Native $nodeBin @('scripts/test-e2e.mjs')
+  $checks = Get-LastNumber $r.Lines '^summary: checks=(\d+)'
+  $pass = Get-LastNumber $r.Lines '^summary: checks=\d+ pass=(\d+)'
+  $fail = Get-LastNumber $r.Lines '^summary: checks=\d+ pass=\d+ fail=(\d+)'
+  $detail = "ran=$checks pass=$pass fail=$fail"
+  if ($r.Code -eq 0) { Add-Result $name 'PASS' $detail }
+  elseif ($r.Code -eq 3) {
+    Add-Empty $name 'prerequisite missing, see above'
+    if (-not $Strict) { $script:e2eNotRun = $true }
+  }
+  else { Add-Result $name 'FAIL' "$detail exit=$($r.Code)" }
+}
+
 $layers = @('unit', 'integration'); if ($Layer -ne 'all') { $layers = @($Layer) }
+$script:e2eNotRun = $false
+if ($Layer -eq 'e2e') { $layers = @() ; Invoke-E2eSuite }
 $targets = @('backend', 'extension', 'scripts'); if ($Target -ne 'all') { $targets = @($Target) }
 
 foreach ($l in $layers) {
@@ -176,6 +202,8 @@ Write-Host ''
 Write-Host '== summary'
 foreach ($s in $summary) { Write-Host "   $s" }
 [Console]::OutputEncoding = $prevOutEnc
+# Asked for e2e and nothing ran: not a pass. Exit 2 = environment, with the download hint above.
+if ($script:e2eNotRun) { Write-Host '== RESULT: NOT RUN'; exit 2 }
 if ($script:failed) { Write-Host '== RESULT: FAIL'; exit 1 }
 Write-Host '== RESULT: PASS'
 exit 0

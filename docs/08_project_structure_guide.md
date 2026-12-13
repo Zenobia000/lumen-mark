@@ -1,6 +1,6 @@
 # 專案結構指南 - Smart Highlight
 
-> **版本:** v1.1 | **更新:** 2026-12-13 | **狀態:** 草稿（設計提案，尚無應用程式碼） | **負責人:** 待團隊指派
+> **版本:** v1.2 | **更新:** 2026-12-13 | **狀態:** 草稿（設計提案，尚無應用程式碼） | **負責人:** 待團隊指派
 >
 > **上游**：技術選型與元件切分見 [`05_architecture_and_design_document.md`](05_architecture_and_design_document.md)（§1.1 Container 清單、§1.1 Component「Flask API」、§1.2 限界上下文、§1.2.5 戰術設計、§1.3 分層）；決策見 [`adr/README.md`](adr/README.md)；驗收情境見 [`bdd/README.md`](bdd/README.md)。
 >
@@ -195,12 +195,13 @@ tests/
 │   └── scripts/
 ├── e2e/                              # 使用者旅程；BDD 步驟定義也放這層（框架待確認）
 │   ├── backend/                      # docs/bdd/features/*.feature 的後端步驟
-│   ├── extension/                    # 瀏覽器串接頁                                          ← POC tests/browser/e2e.*
+│   ├── browser/                      # 瀏覽器串接頁 e2e.html／e2e.js＋替身 chrome_stub.js、background_mock.js ← POC tests/browser/
+│   ├── manual/                       # 手動 E2E：示範腳本對照與 SIT 案例（結果寫 docs/sit/results/） ← POC docs/sit/cases/
 │   └── scripts/                      # 展示機重裝重跑（W4）
 ├── fixtures/                         # 共用測試資料
 │   ├── snapshots/                    # 固定快照（保留授權 README）                           ← POC tests/fixtures/snapshots/
 │   ├── backend/                      # conftest 共用設定、provider 錄製回應
-│   └── extension/                    # chrome_stub.js、background_mock.js、demo_data.js
+│   └── extension/                    # （預留）擴充功能共用測試資料；e2e 替身目前在 e2e/browser/，demo_data.js 在 extension/src/dashboard/
 └── conftest.py                       # pytest 根設定：路徑、暫存 SQLite、固定時鐘
 ```
 
@@ -237,7 +238,7 @@ scripts/
 │   ├── check_export.py               # 核對 Dashboard 匯出的錨點（UTF-16 切片）
 │   ├── fetch_wiki.py                 # 產生固定測試快照
 │   ├── wiki_snapshot_fields.py       # 上者的欄位定義
-│   └── serve.py                      # 本機靜態伺服器，開 tests/e2e/extension/ 串接頁
+│   └── serve.py                      # 本機靜態伺服器，開 tests/e2e/browser/ 串接頁（自動化改用 scripts/test-e2e.mjs）
 └── demo-machine/                     # W6 展示機重裝複驗步驟                               M3–W6
 ```
 
@@ -336,3 +337,4 @@ extension/dist/
 | :--- | :--- | :--- |
 | v1.0 | 2026-12-12 | 初版：依 05 技術選型與元件切分提出 monorepo 結構（`extension/`、`backend/`、`eval/`、`scripts/`） |
 | v1.1 | 2026-12-13 | 承接 POC 842b0df：測試移到根目錄 `tests/{unit,integration,e2e,fixtures}`、各層再分 backend／extension／scripts（使用者要求）；新增 `scripts/tools/`；`cards-panel/` 先承接 `mascots.js`；新增 `dashboard/settings/`；文件結構補 06 與 `integration/` |
+| v1.2 | 2026-12-13 | 測試結構的 e2e 路徑對齊實際目錄（R2-QA）：`e2e/extension/` → `e2e/browser/`（替身 `chrome_stub.js`、`background_mock.js` 一起放這裡）；新增 `e2e/manual/`（POC `docs/sit/cases/`）；`serve.py` 說明改指 `tests/e2e/browser/` |
