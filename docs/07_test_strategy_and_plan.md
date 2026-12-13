@@ -223,10 +223,10 @@ python -m pip install -r requirements.txt        # 會帶到 backend/requirement
 bash scripts/test.sh                              # 預期 exit 0，結尾 "== RESULT: PASS"
 ```
 
-| 指令 | 預期（3a39f5c） | 失敗代表 |
+| 指令 | 預期（fdaecd6） | 失敗代表 |
 | --- | --- | --- |
-| `bash scripts/test.sh --layer unit` | unit/backend `ran=28`、unit/extension `ran=25`、unit/scripts `ran=7`，全部 PASS | 邏輯回歸 |
-| `bash scripts/test.sh --layer integration` | integration/backend `ran=33` PASS；integration/extension、integration/scripts 為 SKIP（資料夾還沒有） | 模組邊界回歸 |
+| `bash scripts/test.sh --layer unit` | unit/backend `ran=36`、unit/extension `ran=25`、unit/scripts `ran=7`，全部 PASS | 邏輯回歸 |
+| `bash scripts/test.sh --layer integration` | integration/backend `ran=41` PASS；integration/extension、integration/scripts 為 SKIP（資料夾還沒有） | 模組邊界回歸 |
 | `bash scripts/test.sh --layer e2e` | e2e/browser `ran=31` PASS。需要 Chrome 與 fixture 下載（CI 要有網路或快取 artifact）；缺了會是 `RESULT: NOT RUN`、exit 2 | 收藏／去重／回讀在真實 IndexedDB 上回歸 |
 | `bash scripts/test.sh --strict` | **目前會 FAIL**，因為 integration/extension、integration/scripts 還沒有測試。等 TG-12 補上再切 strict | — |
 
@@ -249,6 +249,6 @@ bash scripts/test.sh                              # 預期 exit 0，結尾 "== R
 
 | 版本 | 日期 | 變更 |
 | --- | --- | --- |
-| v0.3 | 2026-12-13 | QA-Q6 結案：維持 unittest，08 v1.3 拿掉 pytest／conftest 的寫法 |
+| v0.3 | 2026-12-13 | QA-Q6 結案：維持 unittest，08 v1.3 拿掉 pytest／conftest 的寫法；§10 CI 預期數字更新為 fdaecd6 |
 | v0.2 | 2026-12-13 | R2-QA：e2e 驅動 `scripts/test-e2e.mjs` 與 `--layer e2e`；POC SIT 案例搬到 `tests/e2e/manual/`、結果搬到 `docs/sit/results/`（W1-10 標為弱證據）；TG-03／TG-04 依 R2 進度更新；QA-Q1～Q5 結案，新增 QA-Q6；CI 預期數字改成 3a39f5c |
 | v0.1 | 2026-12-13 | 初版（R1-QA）：金字塔、對照表、缺口 TG-01～13、整合清單、E2E、AI 品質層（R1-AI）、基線對帳、CI 交接 |
