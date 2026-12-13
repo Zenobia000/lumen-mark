@@ -1,0 +1,148 @@
+
+:host{--bg:#ece8fb;--paper:#fcfbff;--ink:#2b2a4a;--mute:#6b6a8f;--line:#d9d4f3;--mark:#bfe0ff;--glass:rgba(255,255,255,.7);--accent:#5d42cf;--spring:cubic-bezier(.34,1.4,.64,1);--t:.55s;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17152b;--paper:#211f3a;--ink:#ece9ff;--mute:#a7a3d0;--line:#3a3760;--mark:#2d5f8f;--glass:rgba(40,36,76,.72);--accent:#b9a6ff}}
+:root[data-theme="dark"]{--bg:#17152b;--paper:#211f3a;--ink:#ece9ff;--mute:#a7a3d0;--line:#3a3760;--mark:#2d5f8f;--glass:rgba(40,36,76,.72);--accent:#b9a6ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.8}
+body{padding:20px 12px 40px}
+.wrap{max-width:720px;margin:0 auto}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;font-size:14px;color:var(--mute)}
+.bar label{display:flex;gap:6px;align-items:center}
+button{font:inherit;cursor:pointer}
+.ghost{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px}
+.ghost:focus-visible,.jelly:focus-visible,.jelly button:focus-visible,mark:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.page{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px 24px 300px;min-height:640px}
+h1{font-size:clamp(22px,5vw,30px);line-height:1.35;margin:0 0 14px}
+p{margin:0 0 14px;font-size:17px;max-width:34em}
+::selection{background:var(--mark);color:inherit}
+.jelly{-webkit-user-select:none;user-select:none}
+.hint{font-size:14px;color:var(--mute)}
+.jelly{--j1:#e4d8ff;--j2:#b79cf5;--gl:rgba(140,100,240,.35);position:absolute;z-index:5;width:72px;height:58px;border-radius:50% 50% 46% 46%;opacity:0;pointer-events:none;
+background:radial-gradient(120% 120% at 25% 15%,#fffa 0,transparent 45%),linear-gradient(150deg,var(--j1),var(--j2));
+box-shadow:inset 0 3px 8px #fff8,inset 0 -8px 14px rgba(90,60,200,.22),0 10px 26px var(--gl);
+transition:width var(--t) var(--spring),height var(--t) var(--spring),border-radius var(--t) var(--spring),left var(--t) var(--spring),top var(--t) var(--spring),opacity .3s,transform var(--t) var(--spring)}
+.jelly[data-c="blue"]{--j1:#d3ebff;--j2:#72b4f4;--gl:rgba(70,150,240,.38)}
+.jelly[data-c="orange"]{--j1:#ffebbd;--j2:#f4ab45;--gl:rgba(240,160,50,.4);border-radius:46% 46% 40% 40%}
+.jelly::before,.jelly::after{content:"";position:absolute;border-radius:50%;background:inherit;box-shadow:inset 0 3px 6px #fff7;transition:opacity .3s,transform var(--t) var(--spring)}
+.jelly::before{width:34px;height:34px;left:-8px;top:-10px}
+.jelly::after{width:30px;height:30px;right:-6px;top:-6px}
+.jelly:not([data-s="cloud"])::before,.jelly:not([data-s="cloud"])::after{opacity:0;transform:scale(.4)}
+.jelly[data-s="hidden"],.jelly[data-s="away"]{opacity:0;pointer-events:none;transform:scale(.55)}
+.jelly[data-s="cloud"],.jelly[data-s="stretch"],.jelly[data-s="card"]{opacity:1}
+.jelly[data-s="cloud"]{pointer-events:auto;cursor:pointer;animation:bob 2.6s ease-in-out infinite}
+.jelly[data-s="cloud"]:hover{transform:scale(1.08);animation:none}
+.jelly[data-s="stretch"],.jelly[data-s="card"]{pointer-events:auto}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.face{position:absolute;left:14px;top:15px;width:44px;height:30px;overflow:visible;pointer-events:none;z-index:2}
+.lab{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:1.4;padding:2px 10px;border-radius:999px;background:var(--glass);border:1px solid var(--line);color:var(--ink);opacity:0;transition:opacity .25s}
+.jelly[data-s="cloud"] .lab{opacity:1}
+.skel{position:absolute;left:66px;right:44px;top:20px;height:18px;border-radius:9px;background:#fff9;opacity:0;transition:opacity .25s}
+.jelly[data-s="stretch"] .skel{opacity:1}
+.card{position:absolute;left:14px;top:50px;opacity:0;transition:opacity .35s;pointer-events:none}
+.jelly[data-s="card"] .card{opacity:1;pointer-events:auto;transition-delay:.18s}
+.panel{background:var(--glass);border:1px solid #fff6;border-radius:18px;padding:12px 14px;font-size:15px;line-height:1.65;color:var(--ink)}
+.panel h2{font-size:16px;margin:0 0 4px}
+.panel p{font-size:15px;margin:0 0 6px;max-width:none}
+.ex{color:var(--mute)}
+.row{display:flex;gap:8px;margin-top:8px}
+.row a,.row button{flex:1;text-align:center;border:1px solid #fff6;border-radius:16px;background:var(--glass);color:var(--ink);padding:8px 6px;font-size:14px;text-decoration:none}
+.row button[aria-pressed="true"]{background:var(--accent);color:var(--paper)}
+.x{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:var(--glass);color:var(--ink);font-size:15px;line-height:1;opacity:0;pointer-events:none;transition:opacity .3s;z-index:3}
+.jelly[data-s="card"] .x{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.jelly,.jelly::before,.jelly::after,.card{transition-duration:.01s}.jelly[data-s="cloud"]{animation:none}}
+
+/* Jelly Lab enhancements */
+.jelly{isolation:isolate;filter:drop-shadow(0 3px 4px rgba(255,255,255,.18));will-change:width,height,transform}
+.jelly::before,.jelly::after{z-index:-1}
+.jelly .face{transition:transform .16s ease;transform-origin:50% 50%;}
+.jelly[data-s="cloud"]:active{transform:scale(.92,.88)}
+.jelly[data-s="cloud"] .face{animation:breathFace 3.2s ease-in-out infinite}
+@keyframes breathFace{50%{transform:translateY(-1.4px)}}
+.jelly .face .pupil{transition:transform .14s ease-out;transform-box:fill-box;transform-origin:center}
+.jelly .face .lid{transform-origin:center;animation:blink 6.2s infinite}
+@keyframes blink{0%,43%,45%,100%{transform:scaleY(1)}44%{transform:scaleY(.12)}}
+.jelly[data-s="stretch"]{filter:brightness(1.06)}
+.jelly[data-s="card"]{animation:none;filter:none}
+.jelly[data-s="card"] .face{animation:none}
+.jelly[data-s="card"] .panel{box-shadow:0 8px 22px rgba(68,50,118,.07)}
+.jelly .shine{position:absolute;left:9px;top:5px;width:48%;height:32%;border-radius:100%;background:radial-gradient(ellipse at 40% 15%,rgba(255,255,255,.9),rgba(255,255,255,.05) 72%);pointer-events:none;opacity:.75;z-index:1;transition:opacity .25s}
+.jelly[data-s="card"] .shine{opacity:.28}
+.jelly .cheek{position:absolute;top:33px;width:11px;height:6px;background:rgba(255,105,160,.4);border-radius:50%;z-index:2;pointer-events:none}
+.jelly .cheek.l{left:10px}.jelly .cheek.r{left:51px}
+.jelly[data-s="card"] .cheek{opacity:.5}
+.mode-toggle{display:inline-flex;align-items:center;gap:6px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+@media (prefers-reduced-motion:reduce){.jelly .face,.jelly .face .lid,.jelly .face .pupil{animation:none!important;transition:none!important}}
+
+/* v0.5: distinct character choreography, calm reading and farewell */
+.jelly[data-s="cloud"]{animation:none}
+.jelly[data-s="cloud"] .face{animation:none}
+.jelly[data-s="cloud"][data-c="blue"]{transform:rotate(-3deg)}
+.jelly[data-s="cloud"][data-c="purple"]{transform:rotate(3deg)}
+.jelly[data-s="cloud"][data-c="orange"]{transform:translateY(3px)}
+.jelly[data-s="cloud"]:hover{transform:translateY(-5px) scale(1.06)}
+.jelly[data-s="cloud"].arriving[data-c="blue"]{animation:blueHello .52s ease-out both}
+.jelly[data-s="cloud"].arriving[data-c="purple"]{animation:pupuHello .68s cubic-bezier(.25,1.5,.6,1) both}
+.jelly[data-s="cloud"].arriving[data-c="orange"]{animation:ojiHello .76s ease-out both}
+@keyframes blueHello{0%{transform:translateY(12px) scale(.65) rotate(-12deg)}65%{transform:translateY(-6px) scale(1.07) rotate(3deg)}100%{transform:rotate(-3deg)}}
+@keyframes pupuHello{0%{transform:translateY(15px) scale(.6)}40%{transform:translateY(-13px) scale(1.1,.9)}75%{transform:translateY(3px) scale(.94,1.06)}100%{transform:rotate(3deg)}}
+@keyframes ojiHello{0%{transform:translateY(11px) scale(.8);opacity:.3}65%{transform:translateY(-2px)}100%{transform:translateY(3px);opacity:1}}
+.jelly[data-s="farewell"]{opacity:0;pointer-events:none;transform:translateY(-8px) scale(.4);transition:width .16s ease-in,height .16s ease-in,border-radius .16s ease-in,opacity .15s ease-in .13s,transform .22s ease-in .08s}
+.jelly[data-s="farewell"] .card,.jelly[data-s="farewell"] .lab{opacity:0;pointer-events:none;transition:none}
+.jelly[data-s="card"] .face{left:14px;top:13px}
+.dismiss-all{position:absolute;right:7px;top:-31px;font-size:12px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);padding:2px 10px;display:none}
+.jelly[data-s="cloud"] .dismiss-all{display:block}
+@media (prefers-reduced-motion:reduce){.jelly[data-s="cloud"].arriving{animation:none!important}.jelly[data-s="farewell"]{transition-duration:.01s!important}}
+
+/* v1.3: viewport-constrained card; close control always stays visible. */
+@media (max-width: 650px), (pointer: coarse){
+  .jelly[data-s="card"]{max-width:calc(100vw - 24px);}
+  .jelly .card{max-height:var(--sh-card-content-max, 48dvh)!important;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+  .jelly[data-s="card"] .x{position:absolute;top:9px;right:9px;z-index:15;background:var(--paper);box-shadow:0 2px 8px rgba(0,0,0,.12);}
+}
+/* v0.9: mobile safe-zone experiment. Native Android selection toolbar is not measurable. */
+@media (max-width: 650px), (pointer: coarse){
+  .jelly{position:fixed;z-index:1000;}
+  .jelly[data-s="card"]{z-index:1002!important;}
+  .jelly .card{max-height:min(49dvh,390px);overflow-y:auto;overscroll-behavior:contain;}
+  .jelly[data-s="card"] .card{scrollbar-width:thin;}
+  .jelly[data-s="cloud"] .dismiss-all{top:-29px;}
+  .page{padding-bottom:190px;}
+}
+.safe-status{font-size:12px;color:var(--mute);margin-top:6px}
+
+/* v1.5: SVG character bodies. Interaction logic is unchanged; the CSS blob is replaced by a point-morphed SVG body. */
+.jelly{background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 8px 10px var(--gl))}
+.jelly[data-s="card"]{filter:drop-shadow(0 12px 18px var(--gl))!important}
+.jelly::before,.jelly::after,.jelly .shine{display:none!important}
+.jelly .body{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:0}
+.jelly .acc{transition:opacity .3s}
+.jelly:not([data-s="cloud"]) .acc{opacity:0}
+.jelly[data-c="orange"][data-s="cloud"] .face{top:22px}
+.jelly[data-c="orange"][data-s="cloud"] .cheek{top:40px}
+.jelly[data-c="blue"][data-s="cloud"] .face{left:12px;top:16px}
+.jelly[data-s="card"] .face{left:24px;top:18px}
+.jelly[data-s="card"] .cheek{display:none}
+.jelly .wave{transform-origin:64px 26px}
+.jelly .ant{transform-origin:52px 12px}
+.jelly[data-s="cloud"] .wave{animation:wave 1.1s ease-in-out infinite}
+.jelly[data-s="cloud"] .ant{animation:wig 2.4s ease-in-out infinite}
+.jelly[data-c="orange"][data-s="cloud"] .body{animation:ojib 3.8s ease-in-out infinite;transform-origin:36px 52px}
+@keyframes wave{50%{transform:rotate(-16deg)}}
+@keyframes wig{50%{transform:rotate(7deg)}}
+@keyframes ojib{50%{transform:scaleY(.93)}}
+@media (prefers-reduced-motion:reduce){.jelly .wave,.jelly .ant,.jelly .body{animation:none!important}}
+
+/* v1.6: the hit box of an open card must never overshoot onto the other mascots (the SVG body still springs). */
+.jelly[data-s="stretch"],.jelly[data-s="card"]{transition:width var(--t) cubic-bezier(.2,.9,.3,1),height var(--t) cubic-bezier(.2,.9,.3,1),left var(--t) cubic-bezier(.2,.9,.3,1),top var(--t) cubic-bezier(.2,.9,.3,1),opacity .3s,transform var(--t) var(--spring)}
+
+
+#page {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.jelly {
+  pointer-events: auto;
+}
