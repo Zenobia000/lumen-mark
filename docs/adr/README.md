@@ -1,6 +1,6 @@
 # 架構決策紀錄（ADR）索引 - Smart Highlight
 
-> **更新:** 2026-12-12 | **狀態:** 草稿 | **負責人:** 待團隊指派
+> **更新:** 2026-12-13 | **狀態:** 草稿 | **負責人:** 待團隊指派
 >
 > 上游：[`../02_project_brief_and_prd.md`](../02_project_brief_and_prd.md) 第 5.2 節（決策 `D-*`）、[`../05_architecture_and_design_document.md`](../05_architecture_and_design_document.md) §1.4 技術選型。來源：[`../prd_init.md`](../prd_init.md)（PRD 修訂版 v2026-12-11）、[`../Smart Highlight 功能架構圖.pdf`](../Smart%20Highlight%20功能架構圖.pdf)。
 >
@@ -20,10 +20,12 @@
 | [ADR-006](ADR-006-selection-scoped-rag-with-citation-validation.md) | 限定來源（選材）RAG——每輪重新檢索、只送佐證段落、校驗後才顯示 | 已接受 | 2026-12-12 | D-006 | C1、C2、C3、D3、G1、S1、S2、S3、S4、DS1、DS2 | 第 2、3.2、6.3、7、9 節 | Q-002 |
 | [ADR-007](ADR-007-account-isolation-local-partition-and-auth-candidate.md) | M2 帳號隔離——本機依活動帳號分區，雲端 Supabase Auth + Postgres RLS 為候選 | **提議中** | 2026-12-12 | D-007 | E1、D2、D3、F4、I1、S3、DS1、DS2、DS3 | 第 3.2、5、6.4、7、8、10 節 | Q-004、Q-005 |
 | [ADR-008](ADR-008-private-graphrag-in-local-sqlite.md) | GraphRAG 私人關係索引存本機 SQLite，前端以 Cytoscape.js 呈現 | 已接受 | 2026-12-12 | D-008 | I1、I2、I3、J3、S2、S3、DS2 | 第 5、6.5、6.6、7、8 節 | — |
+| [ADR-009](ADR-009-utf16-paragraph-offsets-and-content-derived-ids.md) | 錨點以段內 UTF-16 位置表示，識別碼由內容推導（細化 ADR-003） | 已接受 | 2026-12-13 | D-009 | B1–B2、C1–C3、S2、DS1、DS2 | 第 7 節（S2） | — |
+| [ADR-010](ADR-010-local-models-as-dev-only-provider.md) | 地端模型（Ollama）只作開發與測試用 provider，預設 mock（細化 ADR-001／004／005） | 已接受 | 2026-12-13 | D-010 | A2、C1–C3、S1、S2、S3、DS2 | 第 3.3 節 | Q-001 |
 
 **狀態用詞**（沿用 `VibeCoding_Workflow_Templates/04_architecture_decision_record_template.md`）：`提議中`／`已接受`／`已取代`／`已棄用`。02 PRD 第 5.2 節的 D-ID 狀態使用同一組用詞。
 
-**依賴關係**（誰引用誰）：ADR-001 → ADR-002 → ADR-003 是資料與部署底座；ADR-004（路由）、ADR-005（嵌入）、ADR-006（選材 RAG）建立在其上；ADR-007（帳號分區）橫切 DS1／DS2／快取；ADR-008（GraphRAG）沿用 ADR-003 錨點、ADR-006 授權邊界與 ADR-007 帳號鍵。
+**依賴關係**（誰引用誰）：ADR-001 → ADR-002 → ADR-003 是資料與部署底座；ADR-004（路由）、ADR-005（嵌入）、ADR-006（選材 RAG）建立在其上；ADR-007（帳號分區）橫切 DS1／DS2／快取；ADR-008（GraphRAG）沿用 ADR-003 錨點、ADR-006 授權邊界與 ADR-007 帳號鍵。ADR-009 細化 ADR-003 的位置單位與識別碼；ADR-010 細化 ADR-001／004／005 的 provider 範圍，並沿用 ADR-009 的嵌入版本鍵。
 
 ---
 

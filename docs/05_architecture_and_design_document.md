@@ -517,13 +517,13 @@ graph LR
 | 使用者端 | Chrome MV3 + JavaScript（content script、Dashboard 內頁） | 在原頁反白即可解釋，不離開文章；Dashboard 為擴充功能內頁 | 獨立網站（來源明示 Dashboard 不是獨立網站） | [ADR-001](adr/ADR-001-demo-local-flask-with-cloud-model-apis.md) |
 | 背景程式 | MV3 service worker | **TO-BE 假設**（來源未提） | content script 直接呼叫 Flask | — |
 | 後端框架 | Flask + Pydantic + 規則式路由，展示期 localhost | 沿用原型；權限檢查與模型轉接集中後端，金鑰只在後端 | 上線改雲端轉接（待決 Q-005） | [ADR-001](adr/ADR-001-demo-local-flask-with-cloud-model-apis.md)、[ADR-004](adr/ADR-004-rule-based-model-routing-and-provider-fallback.md) |
-| 生成模型 | W2 基線：OpenAI（基線模型版本**待確認**）；W3 同題比較：Claude Haiku 5.5（`claude-haiku-5-5`，Anthropic Messages API）、GPT-6 Luna（`gpt-6-luna`，OpenAI Responses API）、Gemini 3.5 Flash-Lite（`gemini-3.5-flash-lite`，Gemini API） | 雲端 API；三卡走低成本、圖像只分到支援視覺的候選；主備分工依 W3 比較 | 本機 LLM（Ollama + Qwen3，只做過可行性驗證，**本期不做**） | [ADR-004](adr/ADR-004-rule-based-model-routing-and-provider-fallback.md) |
-| 嵌入模型 | Google 雲端嵌入（W2 基線；具體模型名稱**待確認**） | 建立檢索基線；W3 依命中率、費用、資料條件複評 | 其他核可嵌入候選（W3 比較，Q-003） | [ADR-005](adr/ADR-005-google-cloud-embedding-baseline-with-versioned-index.md) |
+| 生成模型 | W2 基線：OpenAI（基線模型版本**待確認**）；W3 同題比較：Claude Haiku 5.5（`claude-haiku-5-5`，Anthropic Messages API）、GPT-6 Luna（`gpt-6-luna`，OpenAI Responses API）、Gemini 3.5 Flash-Lite（`gemini-3.5-flash-lite`，Gemini API） | 雲端 API；三卡走低成本、圖像只分到支援視覺的候選；主備分工依 W3 比較 | 本機 LLM（Ollama + Qwen3，只做過可行性驗證，**本期不做**；僅作開發用 provider） | [ADR-004](adr/ADR-004-rule-based-model-routing-and-provider-fallback.md)、[ADR-010](adr/ADR-010-local-models-as-dev-only-provider.md) |
+| 嵌入模型 | Google 雲端嵌入（W2 基線；具體模型名稱**待確認**） | 建立檢索基線；W3 依命中率、費用、資料條件複評 | 其他核可嵌入候選（W3 比較，Q-003）；本機 bge-m3 僅開發用 | [ADR-005](adr/ADR-005-google-cloud-embedding-baseline-with-versioned-index.md)、[ADR-010](adr/ADR-010-local-models-as-dev-only-provider.md) |
 | 瀏覽器資料庫 | IndexedDB（DS1：收藏、快照、卡片、成稿） | 私人收藏與成稿留在瀏覽器 | 雲端儲存私人收藏（與資料最小化衝突） | [ADR-002](adr/ADR-002-private-data-in-browser-derived-index-in-local-sqlite.md) |
 | 本機設定 | chrome.storage.local（DS1：明示閱讀偏好，依帳號） | 偏好跟隨擴充功能、重開後仍在（F4） | — | [ADR-002](adr/ADR-002-private-data-in-browser-derived-index-in-local-sqlite.md) |
 | 本機索引資料庫 | SQLite（DS2：向量、段落定位、私人圖譜關係） | 私人衍生索引留本機；依帳號／來源／模型版本隔離 | 雲端向量資料庫、專用圖資料庫 | [ADR-002](adr/ADR-002-private-data-in-browser-derived-index-in-local-sqlite.md)、[ADR-005](adr/ADR-005-google-cloud-embedding-baseline-with-versioned-index.md)、[ADR-008](adr/ADR-008-private-graphrag-in-local-sqlite.md) |
 | 向量檢索方式 | **待確認**（SQLite 內的相似度計算方式或擴充套件來源未指定） | — | — | — |
-| 引用與快照模型 | 不可變快照 + 段落／字元位置錨點 | 原網頁改版後引文仍可回查（S2） | 只存 URL、存整頁 HTML 不分段 | [ADR-003](adr/ADR-003-immutable-snapshot-and-paragraph-anchored-citations.md) |
+| 引用與快照模型 | 不可變快照 + 段落／字元位置錨點（段內 UTF-16、ID 由內容推導） | 原網頁改版後引文仍可回查（S2） | 只存 URL、存整頁 HTML 不分段；code point 位置、隨機 UUID | [ADR-003](adr/ADR-003-immutable-snapshot-and-paragraph-anchored-citations.md)、[ADR-009](adr/ADR-009-utf16-paragraph-offsets-and-content-derived-ids.md) |
 | 問答檢索策略 | 選材限定 RAG：每輪重檢索、只送佐證段落、校驗後才顯示 | 答案只依據讀者選的資料 | 全庫檢索、整篇送入、追問沿用首輪 | [ADR-006](adr/ADR-006-selection-scoped-rag-with-citation-validation.md) |
 | 帳號服務 | Supabase Auth（**候選**）；本機以應用程式邏輯依活動帳號分區 | M2 同瀏覽器雙帳號隔離 | 其他帳號服務（待 Q-004） | [ADR-007](adr/ADR-007-account-isolation-local-partition-and-auth-candidate.md)（提議中） |
 | 雲端資料庫 | Postgres + RLS（**候選**，DS3） | 逐列存取控制保護公共池 | 待 Q-006 | [ADR-007](adr/ADR-007-account-isolation-local-partition-and-auth-candidate.md) |

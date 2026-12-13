@@ -271,6 +271,8 @@ M1 → M2 → M3 為專題交付順序。展示前交付通過的端到端流程
 | D-006 | 限定來源（選材）RAG：每輪依當輪帳號、勾選來源與版本重新檢索，只送佐證段落給模型，回傳格式與引文校驗後才顯示，證據不足時提示補選 | 已接受 | 待團隊指派 | [ADR-006](adr/ADR-006-selection-scoped-rag-with-citation-validation.md) |
 | D-007 | M2 帳號隔離：本機以應用程式邏輯依活動帳號分區（DS1、DS2、快取）；雲端 Supabase Auth＋Postgres RLS 為候選；登入方式與舊收藏歸屬待 Q-004 | 提議中 | 待團隊指派 | [ADR-007](adr/ADR-007-account-isolation-local-partition-and-auth-candidate.md) |
 | D-008 | GraphRAG 私人關係索引存本機 SQLite（每條關係保留來源版本與佐證段落），前端以 Cytoscape.js 呈現；來源改版或刪除後只保留有效證據的連線 | 已接受 | 待團隊指派 | [ADR-008](adr/ADR-008-private-graphrag-in-local-sqlite.md) |
+| D-009 | 錨點位置以段內 UTF-16 code unit 表示；`source_id`、`snapshot_id`、`highlight_id`、`chunk_id` 由內容推導；DS2 鍵帶帳號、切段規則版本與嵌入版本（細化 D-003） | 已接受 | PM（2026-12-13） | [ADR-009](adr/ADR-009-utf16-paragraph-offsets-and-content-derived-ids.md) |
+| D-010 | 地端模型（Ollama）只作開發與測試 provider，預設 mock；展示與驗收不用；嵌入版本鍵帶 provider 前綴（細化 D-001、D-004、D-005） | 已接受 | PM（2026-12-13） | [ADR-010](adr/ADR-010-local-models-as-dev-only-provider.md) |
 
 ---
 

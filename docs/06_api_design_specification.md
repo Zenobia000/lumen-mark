@@ -14,7 +14,7 @@
 
 | 項目 | 規則 | 狀態 |
 | --- | --- | --- |
-| 位址 | `http://127.0.0.1:5001`（展示期只接受本機；擴充功能 host_permissions 限 `127.0.0.1`、`localhost`） | TO-BE（POC 允許任意主機，衝突 #5，待拍板） |
+| 位址 | `http://127.0.0.1:5001`（展示期只接受本機；擴充功能 host_permissions 限 `127.0.0.1`、`localhost`） | TO-BE（POC 允許任意主機；PM 2026-12-13 定案限 localhost） |
 | 格式 | `Content-Type: application/json`；UTF-8；`ensure_ascii=False` | AS-IS |
 | 金鑰 | 只在後端設定載入；任何請求與回應都不含金鑰 | AS-IS（POC 無金鑰）／TO-BE（雲端 provider） |
 | 帳號 | 每個請求的帳號由後端決定；MVP 固定 `account_id="local"`，**不接受前端傳入** | TO-BE（G-8） |
@@ -46,7 +46,7 @@
 
 ---
 
-## 2. 識別碼與錨點（引用 ADR-009 草稿）
+## 2. 識別碼與錨點（[ADR-009](adr/ADR-009-utf16-paragraph-offsets-and-content-derived-ids.md)）
 
 | 欄位 | 規則 | 例 |
 | --- | --- | --- |
@@ -78,7 +78,7 @@
 
 ### 3.2 Response
 
-**TO-BE**（SRS-A §2.3；schema：`schemas/analyze.py`）—— 待使用者拍板（[POC 對照](integration/poc-component-map.md) §5 #2）：
+**TO-BE**（SRS-A §2.3；schema：`schemas/analyze.py`）—— PM 2026-12-13 定案，R2 第一項（[POC 對照](integration/poc-component-map.md) §5 #2）：
 
 ```json
 {
@@ -103,7 +103,7 @@
 
 | 設定 | 值 | 狀態 |
 | --- | --- | --- |
-| 三卡 provider | `mock`（預設）／`openai`／`ollama`（**僅開發**，ADR-010 草稿） | `mock` AS-IS；`openai` TO-BE |
+| 三卡 provider | `mock`（預設）／`openai`／`ollama`（**僅開發**，[ADR-010](adr/ADR-010-local-models-as-dev-only-provider.md)） | `mock` AS-IS；`openai` TO-BE |
 
 ---
 
@@ -210,13 +210,12 @@ DS2 索引鍵（TO-BE，衝突 #3）：`chunk(account_id, snapshot_id, chunk_id,
 
 | # | 問題 | 對應 |
 | --- | --- | --- |
-| 1 | `/analyze` 是否改 `cards[]{kind}`（破壞性） | [POC 對照](integration/poc-component-map.md) §5 #2 |
-| 2 | `/ask` 改 selection 的時點 | [POC 對照](integration/poc-component-map.md) §5 #3 |
-| 3 | 逾時、重試、K 值 | Q-002 |
-| 4 | 追問前文是否送生成 | SRS-C TBD-5 |
+| 1 | 逾時、重試、K 值 | Q-002 |
+| 2 | 追問前文是否送生成 | SRS-C TBD-5 |
 
 ## 變更紀錄
 
 | 版本 | 日期 | 內容 |
 | --- | --- | --- |
 | v0.1 | 2026-12-13 | 初版：以 POC api.md、snapshot-contract.md 為底，標 AS-IS／TO-BE／過渡 |
+| v0.2 | 2026-12-13 | 接上 ADR-009／010；/analyze 形狀、/ask selection、localhost 改為 PM 定案 |

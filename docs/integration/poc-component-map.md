@@ -18,7 +18,7 @@
    - 沒有 `POST /index` 與 DS2 帶版本索引，`/ask` 每次把整篇段落從 DS1 帶過來即時嵌入 → 衝突 #3、#4。
    - 沒有授權開關（MVP-10、MVP-17、S-1）→ 缺口 G-1。
    - 無效引用編號被**靜默丟棄**，不是「擋下＋可重試」（MVP-15）→ 衝突 #6。
-3. 需使用者拍板 4 項（§5 末表）。
+3. 原列 4 項待拍板，PM 已於 2026-12-13 定案（§5）。
 
 ---
 
@@ -199,16 +199,18 @@
 
 ---
 
-## 5. 需使用者拍板
+## 5. 決策（PM 2026-12-13 定案）
 
-| # | 問題 | 選項 | 架構師建議 |
+> PM 判定 4 項均與 prd_init 及既有 ADR 一致、不屬需求取捨，直接定案，事後向使用者報備。實作排入 R2。
+
+| # | 問題 | 定案 | 落點 |
 | --- | --- | --- | --- |
-| 1 | Ollama 定位（衝突 #1） | A 開發用 provider、預設 mock／B 離線備援／C 移除 | **A** |
-| 2 | `/analyze` 回應改 SRS-A 的 `cards[]{kind,…}`（衝突 #2） | 改（破壞性，面板要適配）／保留 blue/pupu/oji 並改 SRS | **改**，W1 內做，越晚越貴 |
-| 3 | `/ask` 輸入（衝突 #4） | A selection＋`/index`／B 前端攜帶段落 | **A**，B 只作 W1–W2 過渡 |
-| 4 | 後端位址（衝突 #5） | A 限 localhost／B 保留區網作開發模式 | **A** |
-
-衝突 #3、#6 屬架構師可建議、PM 可逕行的範圍（不涉需求取捨），已在 §4 給定處置。
+| 1 | Ollama 定位（衝突 #1） | **A**：只當開發用 provider、預設 mock；嵌入版本鍵帶 provider 前綴；切到雲端時 DS2 全量重建 | [ADR-010](../adr/ADR-010-local-models-as-dev-only-provider.md) |
+| 2 | `/analyze` 回應形狀（衝突 #2） | **改**為 SRS-A `cards[]{kind,state,content}`＋`model_id`＋`request_id`；角色映射移到面板端。破壞性變更，R2 第一項（工程開發、AI科學家、工程開發2、UIUX） | [06 §3](../06_api_design_specification.md) |
+| 3 | `/ask` 輸入（衝突 #4） | **A**：只傳 selection `snapshot_id`，新增 `/index` 與 DS2；B（前端攜帶段落）只作 W1–W2 過渡，W3 移除 | 06 §4、§5 |
+| 4 | 後端位址（衝突 #5） | **A**：host_permissions 只開 `127.0.0.1`／`localhost` | 06 §1 |
+| — | 向量快取版本鍵（衝突 #3） | 照 §4 處置：DS2 加 `account_id`、`snapshot_id`、`chunker_version`、`embed_model_version`；內容雜湊快取只在同帳號共用 | [ADR-009](../adr/ADR-009-utf16-paragraph-offsets-and-content-derived-ids.md) |
+| — | 無效引用（衝突 #6） | 照 §4 處置：整則 `CITATION_INVALID`、可重試；保留補列漏列編號 | 06 §5.2 |
 
 ---
 
@@ -221,7 +223,7 @@
 | 衝突 #3（索引鍵） | 不另立 | 是 ADR-003/005/007 既有決策的落實，寫在 ADR-009「後果」與 06 |
 | 衝突 #4、#5 | 不另立 | 拍板後回填 SRS-C／06；若選 B 才需 ADR（偏離既有決策） |
 
-> 以下草稿狀態皆為「提議中」，未寫入 `docs/adr/`；PM 指派後再落檔並更新 README 索引與 02 的 D-ID。
+> 已於 2026-12-13 落檔為 [ADR-009](../adr/ADR-009-utf16-paragraph-offsets-and-content-derived-ids.md)、[ADR-010](../adr/ADR-010-local-models-as-dev-only-provider.md)（已接受），以下草稿保留作提案紀錄；以 `docs/adr/` 正式檔為準。
 
 ### ADR-009（草稿）: 錨點以段內 UTF-16 位置表示，識別碼由內容推導
 
@@ -254,3 +256,4 @@
 | 版本 | 日期 | 內容 |
 | --- | --- | --- |
 | v0.1 | 2026-12-13 | 初版（R1-ARCH）：POC 842b0df 元件盤點、MVP 覆蓋、缺口 9、衝突 6、ADR-009/010 草稿 |
+| v0.2 | 2026-12-13 | §5 改為 PM 定案紀錄；ADR-009、010 落檔（R1-ARCH2） |
