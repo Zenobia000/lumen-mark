@@ -248,7 +248,7 @@ M1 → M2 → M3 為專題交付順序。展示前交付通過的端到端流程
 
 | ID | 描述 | 決策所需資料或交付 | 最晚決策節點 | 狀態 | 負責人 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Q-001 | PoC 預算與題組 | 核可樣本、預期請求量、試跑總費用上限、題組版本，以及 OpenAI 生成與 Google 嵌入的資料授權；第二家生成 API 的授權於 W3 切換嘗試前確認 | M1 付費試跑前 | 待討論 | 待團隊指派 |
+| Q-001 | PoC 預算與題組 | 核可樣本、預期請求量、試跑總費用上限、題組版本，以及 OpenAI 生成與 Google 嵌入的資料授權；第二家生成 API 的授權於 W3 切換嘗試前確認 | M1 付費試跑前 | 部分決議：真實呼叫總費用上限 **USD 5**（2026-12-13 使用者定）；嵌入改 OpenAI（ADR-011）。題組版本、核可樣本、資料授權仍待討論 | 待團隊指派 |
 | Q-002 | 模型分工與驗收數值 | 依 OpenAI 基線與 mock 切換證據核定 M1 的單次上限、切換條件及驗收門檻；W3 依真實切換嘗試與三家同題比較確認主備與後續分工 | M1 結案前核定門檻，W3 確認主備與選型 | 待討論 | 待團隊指派 |
 | Q-003 | 雲端嵌入及換版 | W2 採 Google 建立基線；W3 比較檢索命中率、費用與資料條件，決定是否優化；換版時確認索引重建、引文回查和索引未就緒時的回應 | W2 建立基線，W3 複評 | 待討論 | 待團隊指派 |
 | Q-004 | M2 登入與既有收藏 | 帳號服務候選、展示登入方式、舊收藏歸屬與遷移、切換帳號時的本機索引與快取處理 | M2 開工前 | 待討論 | 待團隊指派 |
@@ -273,7 +273,7 @@ M1 → M2 → M3 為專題交付順序。展示前交付通過的端到端流程
 | D-008 | GraphRAG 私人關係索引存本機 SQLite（每條關係保留來源版本與佐證段落），前端以 Cytoscape.js 呈現；來源改版或刪除後只保留有效證據的連線 | 已接受 | 待團隊指派 | [ADR-008](adr/ADR-008-private-graphrag-in-local-sqlite.md) |
 | D-009 | 錨點位置以段內 UTF-16 code unit 表示；`source_id`、`snapshot_id`、`highlight_id`、`chunk_id` 由內容推導；DS2 鍵帶帳號、切段規則版本與嵌入版本（細化 D-003） | 已接受 | PM（2026-12-13） | [ADR-009](adr/ADR-009-utf16-paragraph-offsets-and-content-derived-ids.md) |
 | D-010 | 地端模型（Ollama）只作開發與測試 provider，預設 mock；展示與驗收不用；嵌入版本鍵帶 provider 前綴（細化 D-001、D-004、D-005） | 已接受 | PM（2026-12-13） | [ADR-010](adr/ADR-010-local-models-as-dev-only-provider.md) |
-| D-011 | 第一個雲端供應商接 OpenAI（生成＋嵌入，同一 provider 介面）；嵌入基線暫由 Google 偏離為 OpenAI（缺 Google 金鑰），換回需全量重建索引；真實呼叫前需確認 Q-001 預算（偏離 D-005，待使用者確認） | 提議中 | PM（2026-12-13） | [ADR-011](adr/ADR-011-openai-first-cloud-provider-and-embedding-baseline-deviation.md) |
+| D-011 | 第一個雲端供應商接 OpenAI（生成＋嵌入，同一 provider 介面）；嵌入基線暫由 Google 偏離為 OpenAI（缺 Google 金鑰），換回需全量重建索引；真實呼叫前需確認 Q-001 預算（偏離 D-005，2026-12-13 使用者確認；Q-001 上限 USD 5） | 已接受 | PM（2026-12-13） | [ADR-011](adr/ADR-011-openai-first-cloud-provider-and-embedding-baseline-deviation.md) |
 
 ---
 

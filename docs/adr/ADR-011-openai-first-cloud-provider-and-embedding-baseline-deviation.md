@@ -1,10 +1,10 @@
 # ADR-011: 第一個雲端供應商接 OpenAI；嵌入基線暫由 Google 偏離為 OpenAI
 
-> **狀態:** 提議中 | **日期:** 2026-12-13 | **決策者:** PM（R3-ARCH 指派；架構師起草）
+> **狀態:** 已接受 | **日期:** 2026-12-13 | **決策者:** 使用者（2026-12-13 確認）；PM 整合、架構師起草
 >
 > 文件狀態：草稿 · 細化 [ADR-004](ADR-004-rule-based-model-routing-and-provider-fallback.md)、[ADR-010](ADR-010-local-models-as-dev-only-provider.md)；**偏離** [ADR-005](ADR-005-google-cloud-embedding-baseline-with-versioned-index.md) 與 prd_init 第 1、8 節「Google 雲端嵌入基線」。
 >
-> **為何是「提議中」:** 嵌入偏離與權威來源 `prd_init.md` 衝突（見 §1 衝突），需使用者確認後改為「已接受」。供應商接法（§3.1、§3.3、§3.4）不受此影響，可先實作。
+> **接受紀錄:** 2026-12-13 使用者確認嵌入偏離（建索引先用 OpenAI，偏離 prd_init 第 1、8 節的 Google 基線）；同日定 Q-001 真實呼叫上限 **USD 5**。
 >
 > **相關功能代號:** A2、B1、C1–C3、S1、S2、S3、DS2 | **時程:** R3（M1 W2 基線）起；W3 複評
 
@@ -39,7 +39,7 @@
 ### 選項三: 用其他已持有金鑰的嵌入（例如經 OpenRouter）
 - **缺點**：多一層轉接，資料授權（可傳範圍、保留、刪除）要另審；無優勢。
 
-## 3. 決策（提議）
+## 3. 決策
 
 ### 3.1 供應商選擇與介面
 - 雲端 provider 實作 `infrastructure/providers/base.py` 的同一介面（`openai_provider.py`），application 層不知道供應商。
@@ -64,7 +64,7 @@
 - **測試不得讀真 `.env`、不得打網路**：provider 以替身注入或錄製回應（`tests/fixtures/backend/`）；CI 不配置任何金鑰。
 
 ### 3.4 付費呼叫
-- 任何真實雲端呼叫（含手動試跑、eval、W3 比較）前，需使用者確認預算上限（**Q-001**）；未確認前只跑 mock／替身。
+- 任何真實雲端呼叫（含手動試跑、eval、W3 比較）前，受預算上限約束（**Q-001：USD 5**，2026-12-13 使用者定）；累計費用達上限即停止真實呼叫，回到 mock／替身。
 - 每次真實呼叫寫入量測紀錄（S4）：provider、模型、token、費用，生成與嵌入分開記。
 
 ## 4. 後果
@@ -84,7 +84,7 @@
 
 ## 5. 執行計畫
 
-1. 使用者確認嵌入偏離 → 本 ADR 改「已接受」，同步 02 D-011。
+1. ✅ 2026-12-13 使用者確認嵌入偏離，本 ADR 改「已接受」，02 D-011 同步。
 2. R3：`openai_provider.py`（生成＋嵌入）、`core/config.py` 載入 `.env`；測試全用替身。
-3. 使用者確認 Q-001 預算後，才做第一次真實呼叫並寫入量測紀錄。
+3. ✅ Q-001 預算 USD 5 已定；每次真實呼叫寫入量測紀錄並累計費用。
 4. 取得 Google 金鑰時：新增 `google_embedding.py`，以新 `embed_model_version` 重建索引，驗證後切換。
