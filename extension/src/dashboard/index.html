@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Highlight Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="snapshot-reader/article.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>我的知識組</h1>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="搜尋知識組、內容或文章…" aria-label="搜尋" autocomplete="off">
+      <button id="refresh" type="button">重新整理</button>
+      <button id="settings" type="button" hidden>API 設定</button>
+      <button id="export" type="button" title="給 W1-07 RAG 使用的快照與收藏">匯出 JSON</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="filters" aria-label="依文章篩選">
+      <h2 class="filters__title">文章</h2>
+      <div id="filters" class="filters__list"></div>
+    </nav>
+
+    <main>
+      <p id="demo" class="notice" hidden>目前是示範資料，不會寫入資料庫。<a href="index.html">看我的收藏</a></p>
+      <details id="ask" class="ask" open>
+        <summary class="ask__header">問答：從資料庫的文章找答案</summary>
+        <form id="ask-form">
+          <div class="ask__label">要問哪幾篇文章</div>
+          <div id="ask-sources" class="ask__sources"></div>
+          <div class="ask__row">
+            <input id="ask-question" type="text" maxlength="500" placeholder="例如：條約規定清朝要賠款多少？" aria-label="問題" autocomplete="off">
+            <button id="ask-submit" type="submit">提問</button>
+          </div>
+        </form>
+        <p id="ask-status" class="summary ask__status" role="status"></p>
+        <div id="ask-result" class="ask__result" hidden></div>
+      </details>
+
+      <p id="summary" class="summary"></p>
+      <div id="list" class="groups"></div>
+      <p id="empty" class="empty" hidden>還沒有收藏。到文章頁面反白一段文字，按「☆ 收藏」。<a href="index.html?demo=1">先看示範資料</a></p>
+    </main>
+  </div>
+
+  <dialog id="api-dialog" class="api-dialog">
+    <form id="api-form">
+      <h2>API 設定</h2>
+      <label for="api-url">三卡分析 API 在哪台電腦？</label>
+      <input id="api-url" type="text" placeholder="http://127.0.0.1:5001" autocomplete="off" spellcheck="false">
+      <p class="summary">API 開在別台電腦時填那台的 IP，例如 192.168.21.177。清空會改回這台電腦。</p>
+      <p id="api-status" role="status"></p>
+      <div class="toolbar">
+        <button id="api-submit" type="submit">儲存並測試</button>
+        <button id="api-close" type="button">關閉</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../shared/domain/contract.js"></script>
+  <script src="../shared/api/api-config.js"></script>
+  <script src="../shared/storage/indexeddb/storage.js"></script>
+  <script src="demo_data.js"></script>
+  <script src="dom.js"></script>
+  <script src="snapshot-reader/article.js"></script>
+  <script src="scoped-qa/ask.js"></script>
+  <script src="main.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Smart Highlight",
+  "version": "0.1.0",
+  "description": "反白網頁文字取得三卡解釋，收藏文章快照，並在 Dashboard 針對選定的收藏提問。",
+  "permissions": [
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "http://*:5001/*"
+  ],
+  "action": {
+    "default_title": "開啟 Smart Highlight Dashboard"
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "src/shared/domain/contract.js",
+        "src/content/cards-panel/mascots.js",
+        "src/content/selection/content.js",
+        "src/content/save/collect.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/content/cards-panel/mascots.css"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ]
+}
