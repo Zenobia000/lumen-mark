@@ -1,0 +1,114 @@
+"""授權先行（TG-01、BLK-2）：沒有授權就不外呼。雲端 provider 尚不存在，用替身證明「外呼 0 次」。"""
+
+import unittest
+from unittest.mock import MagicMock, patch
+
+from smart_highlight.application.reading import analyze_highlight
+from smart_highlight.app import app
+from smart_highlight.infrastructure.providers.mock_provider import generate_mock_cards
+
+SNAPSHOT = {
+    "source_id": "src_a",
+    "snapshot_id": "src_a@oldid=1",
+    "title": "八國聯軍",
+    "url": "https://example.com/a",
+    "paragraphs": [{"paragraph_index": 0, "section": "導言", "text": "八國聯軍攻入北京。"}],
+}
+BACKEND_ON = {"SMART_HIGHLIGHT_CLOUD_ENABLED": "on"}
+BACKEND_OFF = {"SMART_HIGHLIGHT_CLOUD_ENABLED": "off"}
+CLOUD_URLOPEN = "smart_highlight.infrastructure.providers.ollama_provider.urlopen"
+
+
+class AuthorizationTestCase(unittest.TestCase):
+    def setUp(self):
+        self.client = app.test_client()
+
+    def assert_not_authorized(self, response, reason, purpose=None):
+        self.assertEqual(response.status_code, 403)
+        data = response.get_json()
+        self.assertEqual(data["status"], "error")
+        self.assertEqual(data["code"], "NOT_AUTHORIZED")
+        self.assertEqual(data["reason"], reason)
+        self.assertIs(data["retryable"], False)
+        if purpose:
+            self.assertEqual(data["purpose"], purpose)
+        else:
+            self.assertNotIn("purpose", data)
+
+
+class TestAnalyzeAuthorization(AuthorizationTestCase):
+    def setUp(self):
+        super().setUp()
+        self.cloud = MagicMock(side_effect=generate_mock_cards)  # 雲端 provider 替身
+        generators = patch.dict(analyze_highlight._GENERATORS, {"openai": self.cloud})
+        generators.start()
+        self.addCleanup(generators.stop)
+
+    def analyze(self, env, **body):
+        with patch.dict("os.environ", {"SMART_HIGHLIGHT_CARD_MODE": "openai", **env}):
+            return self.client.post("/analyze", json={"selected_text": "八國聯軍", **body})
+
+    def test_backend_switch_off_blocks_without_calling_provider(self):
+        response = self.analyze(BACKEND_OFF, consent={"cloud_inference": True})
+        self.assert_not_authorized(response, "BACKEND_CLOUD_DISABLED")
+        self.cloud.assert_not_called()
+
+    def test_missing_consent_blocks_without_calling_provider(self):
+        for body in ({}, {"consent": {"cloud_embedding": True}}):
+            with self.subTest(body=body):
+                response = self.analyze(BACKEND_ON, **body)
+                self.assert_not_authorized(response, "CONSENT_REQUIRED", "cloud_inference")
+        self.cloud.assert_not_called()
+
+    def test_consent_and_backend_switch_allow_the_call(self):
+        response = self.analyze(BACKEND_ON, consent={"cloud_inference": True})
+        self.assertEqual(response.status_code, 200)
+        self.cloud.assert_called_once()
+
+    def test_local_mock_mode_needs_no_consent(self):
+        with patch.dict("os.environ", {"SMART_HIGHLIGHT_CARD_MODE": "mock", **BACKEND_OFF}):
+            response = self.client.post("/analyze", json={"selected_text": "八國聯軍"})
+        self.assertEqual(response.status_code, 200)
+
+    def test_unknown_consent_field_is_rejected(self):
+        response = self.analyze(BACKEND_ON, consent={"cloud_inference": True, "everything": True})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.get_json()["code"], "INVALID_REQUEST")
+        self.cloud.assert_not_called()
+
+
+class TestAskAuthorization(AuthorizationTestCase):
+    def setUp(self):
+        super().setUp()
+        kind = patch("smart_highlight.application.scoped_qa.ask.get_provider_kind", return_value="openai")
+        kind.start()
+        self.addCleanup(kind.stop)
+        self.network = patch(CLOUD_URLOPEN)  # 任何嵌入／生成外呼都會經過這裡
+        self.urlopen = self.network.start()
+        self.addCleanup(self.network.stop)
+
+    def ask(self, env, **body):
+        with patch.dict("os.environ", env):
+            return self.client.post("/ask", json={"question": "誰攻入北京？", "snapshots": [SNAPSHOT], **body})
+
+    def test_backend_switch_off_blocks_without_any_call(self):
+        response = self.ask(BACKEND_OFF, consent={"cloud_inference": True, "cloud_embedding": True})
+        self.assert_not_authorized(response, "BACKEND_CLOUD_DISABLED")
+        self.urlopen.assert_not_called()
+
+    def test_missing_consent_reports_embedding_first_and_makes_no_call(self):
+        response = self.ask(BACKEND_ON)
+        self.assert_not_authorized(response, "CONSENT_REQUIRED", "cloud_embedding")
+        response = self.ask(BACKEND_ON, consent={"cloud_embedding": True})
+        self.assert_not_authorized(response, "CONSENT_REQUIRED", "cloud_inference")
+        self.urlopen.assert_not_called()
+
+    def test_duplicate_snapshots_are_rejected_before_any_call(self):
+        response = self.ask(BACKEND_ON, snapshots=[SNAPSHOT, SNAPSHOT])
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.get_json()["code"], "INVALID_SNAPSHOTS")
+        self.urlopen.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

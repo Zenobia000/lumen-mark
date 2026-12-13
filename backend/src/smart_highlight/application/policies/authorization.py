@@ -1,0 +1,72 @@
+"""授權檢查（S3、BLK-2）：推論、嵌入、檢索「之前」先過這一關；判斷只放在這裡，不寫進 blueprint。
+
+兩件事：
+(a) 請求帶來的來源是否都屬於當輪勾選的範圍（MVP：snapshots[] 本身就是當輪勾選，只驗不重複）；
+(b) 要外送到雲端的推論／嵌入是否取得同意。同意＝後端總開關 SMART_HIGHLIGHT_CLOUD_ENABLED
+    與請求的 consent.<用途> 兩者都成立。mock 與 Ollama（本機）不算外送，直接放行。
+被拒時回 403 NOT_AUTHORIZED，外呼必須是 0 次。
+"""
+
+import os
+from typing import Iterable
+
+from smart_highlight.core.errors import ServiceError
+
+CLOUD_INFERENCE = "cloud_inference"
+CLOUD_EMBEDDING = "cloud_embedding"
+
+# 不離開本機的 provider；其他名稱一律視為雲端（未知就當外送，寧可擋下）。
+LOCAL_PROVIDERS = frozenset({"mock", "ollama"})
+
+BACKEND_CLOUD_DISABLED = "BACKEND_CLOUD_DISABLED"
+CONSENT_REQUIRED = "CONSENT_REQUIRED"
+
+
+class NotAuthorizedError(ServiceError):
+    """403 NOT_AUTHORIZED；reason／purpose 由 app 的 error handler 帶進回應。"""
+
+    def __init__(self, reason: str, purpose: str | None = None):
+        super().__init__(403, "NOT_AUTHORIZED", "尚未取得雲端處理授權，未傳送任何資料。")
+        self.reason = reason
+        self.purpose = purpose
+
+    def response_fields(self) -> dict:
+        fields = {"reason": self.reason, "retryable": False}
+        if self.purpose:
+            fields["purpose"] = self.purpose
+        return fields
+
+
+def is_cloud_provider(provider: str) -> bool:
+    return provider.strip().lower() not in LOCAL_PROVIDERS
+
+
+def cloud_enabled() -> bool:
+    return os.getenv("SMART_HIGHLIGHT_CLOUD_ENABLED", "off").strip().lower() == "on"
+
+
+def require_egress_allowed(provider: str, purposes: Iterable[str], consent) -> None:
+    """provider 解析之後、外呼之前呼叫。consent 是請求的 consent 物件（有 cloud_inference／cloud_embedding）。"""
+    if not is_cloud_provider(provider):
+        return
+    if not cloud_enabled():
+        raise NotAuthorizedError(BACKEND_CLOUD_DISABLED)
+    for purpose in purposes:
+        if not getattr(consent, purpose, False):
+            raise NotAuthorizedError(CONSENT_REQUIRED, purpose)
+
+
+def require_sources_in_selection(snapshots) -> None:
+    """(a) MVP：snapshots[] 就是當輪勾選，只驗 snapshot_id 不重複。"""
+    ids = [snapshot.snapshot_id for snapshot in snapshots]
+    if len(ids) != len(set(ids)):
+        raise ServiceError(400, "INVALID_SNAPSHOTS", "選取的文章不可重複（snapshot_id 重複）。")
+
+
+def authorize_analyze(provider: str, consent) -> None:
+    require_egress_allowed(provider, (CLOUD_INFERENCE,), consent)
+
+
+def authorize_ask(provider: str, snapshots, consent) -> None:
+    require_sources_in_selection(snapshots)
+    require_egress_allowed(provider, (CLOUD_EMBEDDING, CLOUD_INFERENCE), consent)

@@ -1,4 +1,4 @@
-﻿from typing import Annotated
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -14,6 +14,15 @@ class PageData(BaseModel):
     url: str = ""
 
 
+class ConsentData(BaseModel):
+    """使用者在擴充功能設定的雲端處理同意，每次請求都帶上；預設全部不同意。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    cloud_inference: bool = False
+    cloud_embedding: bool = False
+
+
 class AnalyzeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -22,6 +31,7 @@ class AnalyzeRequest(BaseModel):
     ]
     context: ContextData = Field(default_factory=ContextData)
     page: PageData = Field(default_factory=PageData)
+    consent: ConsentData = Field(default_factory=ConsentData)
 
 
 class KnowledgeCard(BaseModel):
@@ -71,6 +81,7 @@ class AskRequest(BaseModel):
     ]
     snapshots: list[AskSnapshot] = Field(min_length=1, max_length=20)
     top_k: int = Field(default=4, ge=1, le=8)
+    consent: ConsentData = Field(default_factory=ConsentData)
 
 
 class GeneratedAnswer(BaseModel):
