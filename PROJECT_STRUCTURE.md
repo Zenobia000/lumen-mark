@@ -64,7 +64,7 @@ claude-Godzilla-z/
 │   └── mcp-configs/
 │       └── README.md                   # MCP 推薦清單
 │
-├── VibeCoding_Workflow_Templates/     # 18 份工程文件模板（選用，不是待辦清單）
+├── VibeCoding_Workflow_Templates/     # 19 份工程文件模板（選用，不是待辦清單）
 │   ├── INDEX.md                       # 模板索引
 │   ├── _meta/
 │   │   └── new_project_bootstrap.md   # 帶進新專案的起步順序（不常駐）
@@ -85,7 +85,8 @@ claude-Godzilla-z/
 │   ├── 14_deployment_and_operations_guide.md  # 部署運維
 │   ├── 15_documentation_and_maintenance_guide.md  # 文檔維護
 │   ├── 16_wbs_development_plan_template.md  # WBS 計劃
-│   └── 17_frontend_information_architecture_template.md  # 前端 IA
+│   ├── 17_frontend_information_architecture_template.md  # 前端 IA
+│   └── 18_ai_module_srs_template.md                       # AI／演算法功能模組 SRS
 │
 └── .out-of-scope/                     # 已審視並拒絕的機制與理由
     ├── README.md
@@ -135,7 +136,7 @@ claude-Godzilla-z/
 | 需求權威 | 無 | `requirements_tracker.xlsx` ①需求決策 |
 | 硬閘 | 無 | owner 簽核後才可工程化 |
 | 追溯 | 不強制 | `SRC-* → REQ-* → ACPT-* → 證據` 主鏈 |
-| 文件模板 | 18 份經典模板 | 依九層分類重組版 ＋ 三本追蹤簿 |
+| 文件模板 | 19 份經典模板 | 依九層分類重組版 ＋ 三本追蹤簿 |
 
 兩條線共用同一套 harness（`rules/`、`skills/`、`agents/`、`ABLATION.md`）。哪些檔案必須雙線一致、哪些刻意不一致，見 [.claude/ABLATION.md](.claude/ABLATION.md) 的「與 Pilot 路線的同步」。
 
