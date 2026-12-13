@@ -1,6 +1,6 @@
 # 專案結構指南 - Smart Highlight
 
-> **版本:** v1.3 | **更新:** 2026-12-13 | **狀態:** 草稿（設計提案，尚無應用程式碼） | **負責人:** 待團隊指派
+> **版本:** v1.4 | **更新:** 2026-12-13 | **狀態:** 草稿（設計提案，尚無應用程式碼） | **負責人:** 待團隊指派
 >
 > **上游**：技術選型與元件切分見 [`05_architecture_and_design_document.md`](05_architecture_and_design_document.md)（§1.1 Container 清單、§1.1 Component「Flask API」、§1.2 限界上下文、§1.2.5 戰術設計、§1.3 分層）；決策見 [`adr/README.md`](adr/README.md)；驗收情境見 [`bdd/README.md`](bdd/README.md)。
 >
@@ -315,7 +315,7 @@ extension/dist/
 | :--- | :--- | :--- |
 | 背景 service worker 是否採用、職責切分 | `extension/src/background/` | 05 §1.1 C3（TO-BE 假設） |
 | 擴充功能是否用 bundler | `extension/package.json`、`extension/dist/` | 本文件新增，未有 Q-ID |
-| BDD 執行框架（例如 pytest-bdd） | `tests/e2e/` | 本文件新增，未有 Q-ID |
+| BDD 執行框架待定；若選 pytest 系需另開 ADR（現行測試只用 unittest＋`node --test`） | `tests/e2e/` | 本文件新增，未有 Q-ID |
 | 快取位置與技術 | 可能新增 `infrastructure/cache/` | Q-004 |
 | SQLite 向量檢索方式 | `persistence/sqlite/vector_repository.py` | 05 §1.4 |
 | 帳號服務 | `infrastructure/auth/` | Q-004、ADR-007（提議中） |
@@ -340,3 +340,4 @@ extension/dist/
 | v1.1 | 2026-12-13 | 承接 POC 842b0df：測試移到根目錄 `tests/{unit,integration,e2e,fixtures}`、各層再分 backend／extension／scripts（使用者要求）；新增 `scripts/tools/`；`cards-panel/` 先承接 `mascots.js`；新增 `dashboard/settings/`；文件結構補 06 與 `integration/` |
 | v1.3 | 2026-12-13 | 測試結構改成符合現況（QA-Q6）：拿掉 `conftest.py`／pytest 的寫法，改寫成 unittest＋`node --test`、Python 測試資料夾的 `__init__.py`、統一入口 `scripts/test.*`；`fixtures/backend/` 標為預留 |
 | v1.2 | 2026-12-13 | 測試結構的 e2e 路徑對齊實際目錄（R2-QA）：`e2e/extension/` → `e2e/browser/`（替身 `chrome_stub.js`、`background_mock.js` 一起放這裡）；新增 `e2e/manual/`（POC `docs/sit/cases/`）；`serve.py` 說明改指 `tests/e2e/browser/` |
+| v1.4 | 2026-12-13 | 待確認表的 BDD 執行框架列不再舉 pytest-bdd 為例：框架待定，選 pytest 系要另開 ADR（不引入新依賴） |
