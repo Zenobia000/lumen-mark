@@ -62,6 +62,14 @@
     return PURPOSES.includes(purpose) ? `${SETTINGS_HASH}-consent-${purpose}` : SETTINGS_HASH;
   }
 
+  /**
+   * 白名單：只接受 #settings-consent-cloud_inference／#settings-consent-cloud_embedding 兩個完全相同的字串，
+   * 其他一律回傳 null（background 收到內容腳本的 hash 時用；不用 startsWith，避免夾帶字元）。
+   */
+  function allowedSettingsHash(hash) {
+    return typeof hash === "string" && PURPOSES.some((p) => hash === settingsHash(p)) ? hash : null;
+  }
+
   /** 解析 hash：回傳 { open: bool, purpose: "cloud_inference" | "cloud_embedding" | null }。 */
   function parseSettingsHash(hash) {
     if (hash === SETTINGS_HASH) return { open: true, purpose: null };
@@ -100,7 +108,7 @@
 
   const api = Object.freeze({
     STORAGE_KEY, PURPOSES, SETTINGS_HASH, DEFAULTS,
-    normalize, toRequest, get, set, withConsent, purposeName, settingsHash, parseSettingsHash, describeNotAuthorized
+    normalize, toRequest, get, set, withConsent, purposeName, settingsHash, allowedSettingsHash, parseSettingsHash, describeNotAuthorized
   });
 
   root.SmartHighlightConsent = api;

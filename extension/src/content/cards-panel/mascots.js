@@ -635,6 +635,9 @@ window.SmartHighlightMascots = function(shadowRoot){
       d.querySelector('.panel .ex').textContent='';
       d.querySelector('.card .row a').hidden=true;
 
+      var old=d.querySelector('.card .row .blocked-action');
+      if(old)old.remove();
+
     });
 
   }
@@ -1044,14 +1047,18 @@ window.SmartHighlightMascots = function(shadowRoot){
 
     if(info.link){
 
+      // 按鈕，不是 <a href="chrome-extension://…">：網頁不能直接開擴充功能頁面
       js.forEach(function(d){
 
-        var a=d.querySelector('.card .row a');
-        a.href=info.link.href;
-        a.target='_blank';
-        a.rel='noopener';
-        a.textContent=info.link.text;
-        a.hidden=false;
+        var b=document.createElement('button');
+        b.type='button';
+        b.className='blocked-action';
+        b.textContent=info.link.text;
+        b.addEventListener('click',function(e){
+          e.stopPropagation();
+          info.link.onClick();
+        });
+        d.querySelector('.card .row').appendChild(b);
 
       });
 
