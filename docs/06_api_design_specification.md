@@ -238,11 +238,9 @@ DS2 索引鍵（TO-BE，衝突 #3）：`chunk(account_id, snapshot_id, chunk_id,
 | 變數 | 預設 | 用途 | 狀態 |
 | --- | --- | --- | --- |
 | `SMART_HIGHLIGHT_FLASK_HOST` | `127.0.0.1` | 監聽位址；展示期不得改成 `0.0.0.0` | AS-IS |
-| `SMART_HIGHLIGHT_CARD_MODE` | `mock` | 三卡 provider（`mock`｜`ollama`｜雲端名稱，雲端要過 §1.2 授權） | AS-IS |
-| `SMART_HIGHLIGHT_QA_PROVIDER` | `ollama` | 問答（嵌入＋生成）provider；非 `mock`／`ollama` 一律視為雲端（§1.2） | AS-IS |
+| `SMART_HIGHLIGHT_CARD_MODE` | `mock` | 三卡 provider：`mock`／`ollama`／`openai`；雲端要過 §1.2 授權 | AS-IS（R3 加 `openai`；[ADR-011](adr/ADR-011-openai-first-cloud-provider-and-embedding-baseline-deviation.md)，原 TO-BE 名 `CARD_PROVIDER` 撤回） |
+| `SMART_HIGHLIGHT_QA_PROVIDER` | `ollama` | 問答生成＋嵌入 provider：`ollama`／`openai`；非 `mock`／`ollama` 一律視為雲端（§1.2）；分開選擇延到 W3 | AS-IS（R3；ADR-011，原 `CHAT_PROVIDER`／`EMBED_PROVIDER` 撤回） |
 | `SMART_HIGHLIGHT_CLOUD_ENABLED` | `off` | 雲端外送後端總開關（§1.2） | AS-IS |
-| `SMART_HIGHLIGHT_CARD_PROVIDER` | `mock` | 三卡 provider | TO-BE（取代 `SMART_HIGHLIGHT_CARD_MODE`） |
-| `SMART_HIGHLIGHT_CHAT_PROVIDER`／`EMBED_PROVIDER` | `mock` | 問答生成／嵌入 provider | TO-BE |
 | `OLLAMA_*` | — | 僅開發 provider 使用 | AS-IS（降級） |
 | `RAG_CHUNK_MAX_CHARS`／`RAG_CHUNK_MIN_CHARS` | 200／50 | 切片參數 | AS-IS |
 | `RAG_EMBED_CACHE` | `backend/instance/embeddings.sqlite` | DS2 位置（POC 為 `.cache/`） | TO-BE（路徑依 08） |
@@ -268,3 +266,4 @@ DS2 索引鍵（TO-BE，衝突 #3）：`chunk(account_id, snapshot_id, chunk_id,
 | v0.3 | 2026-12-13 | §1.2 雲端外送同意：`SMART_HIGHLIGHT_CLOUD_ENABLED`＋`consent{cloud_inference,cloud_embedding}`、`NOT_AUTHORIZED` 的 `reason`／`purpose`（R2-ARCH） |
 | v0.4 | 2026-12-13 | §1.2 補 provider 選擇（`SMART_HIGHLIGHT_QA_PROVIDER`，未知值視為雲端）；§7 補 `.env` 載入與三個變數（R3-BE） |
 | v0.5 | 2026-12-13 | §1.2：遠端 ollama 視同雲端（O-1）、consent 只收布林（O-4）（R3-BE） |
+| v0.6 | 2026-12-13 | §7 provider 變數定為 `SMART_HIGHLIGHT_CARD_MODE`／`SMART_HIGHLIGHT_QA_PROVIDER`，撤回 TO-BE 名（ADR-011，R3-ARCH） |
