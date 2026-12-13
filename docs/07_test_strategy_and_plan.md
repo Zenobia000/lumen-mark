@@ -1,6 +1,6 @@
 # 測試策略與計畫（M1）
 
-> **版本:** v0.2 | **更新:** 2026-12-13 | **狀態:** 草稿（R1-QA、R2-QA）
+> **版本:** v0.3 | **更新:** 2026-12-13 | **狀態:** 草稿（R1-QA、R2-QA）
 >
 > **讀者**：工程開發、AI科學家、之後接 CI 的人。這份是 L3 工程文件。
 > **來源**：[PRD](02_project_brief_and_prd.md)（BLK-1～4、S1–S4）、[BDD](bdd/README.md)、[MVP 總覽](srs/mvp/README.md)、[SRS-A／B／C／S](srs/README.md)、[UX 缺口稽核](ux/m1-ui-states-and-gaps.md)、模板 [`07_module_specification_and_tests`](../VibeCoding_Workflow_Templates/07_module_specification_and_tests.md)（TDD 循環與 TC 格式沿用模板，本文件不重抄）。
@@ -243,11 +243,12 @@ bash scripts/test.sh                              # 預期 exit 0，結尾 "== R
 | QA-Q3 | ~~e2e 驅動收進 repo~~ | **已完成**：`scripts/test-e2e.mjs`＋`--layer e2e`（R2-QA） | PM |
 | QA-Q4 | ~~POC `docs/sit/` 搬家~~ | **已完成**（R2-QA，§7.2） | PM |
 | QA-Q5 | ~~08 測試結構與實際目錄不一致~~ | **已完成**：架構師 v1.1 改成根目錄 `tests/`；R2-QA v1.2 把 e2e 路徑對齊成 `e2e/browser/`、`e2e/manual/` | PM |
-| QA-Q6 | 08 測試結構仍寫 `conftest.py`「pytest 根設定」與 `fixtures/backend/` 的 conftest，但本專案沿用 unittest、沒有 pytest（PM R1 決定） | 文件與實作不一致 | PM（要改 08，或決定改用 pytest） |
+| QA-Q6 | ~~08 測試結構寫的是 pytest／conftest~~ | **已決定並完成**：維持 unittest，不改用 pytest（PM R2）；08 v1.3 已改成符合現況 | PM |
 
 ## 變更紀錄
 
 | 版本 | 日期 | 變更 |
 | --- | --- | --- |
+| v0.3 | 2026-12-13 | QA-Q6 結案：維持 unittest，08 v1.3 拿掉 pytest／conftest 的寫法 |
 | v0.2 | 2026-12-13 | R2-QA：e2e 驅動 `scripts/test-e2e.mjs` 與 `--layer e2e`；POC SIT 案例搬到 `tests/e2e/manual/`、結果搬到 `docs/sit/results/`（W1-10 標為弱證據）；TG-03／TG-04 依 R2 進度更新；QA-Q1～Q5 結案，新增 QA-Q6；CI 預期數字改成 3a39f5c |
 | v0.1 | 2026-12-13 | 初版（R1-QA）：金字塔、對照表、缺口 TG-01～13、整合清單、E2E、AI 品質層（R1-AI）、基線對帳、CI 交接 |
